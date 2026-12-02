@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>みんなのアプリ展</title>
+<style>
+  :root{--bg:#f7f8f2;--ink:#1f2633;--sub:#5a6272;--bd:#e0e3d8;--pur:#6b3fb0;--purL:#ece3fa;--blue:#1f63b5;--blueL:#dde9f8;--org:#c4541a;--orgL:#fbe3d4;--grn:#1d7f47;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Maru Gothic ProN","Yu Gothic UI",system-ui,sans-serif;}
+  header{background:linear-gradient(135deg,#6b3fb0,#1f63b5);color:#fff;padding:28px 20px 34px;text-align:center;}
+  header h1{margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:.04em;}
+  header p{margin:10px auto 0;max-width:760px;line-height:1.6;opacity:.95;}
+  .tools{max-width:1100px;margin:-20px auto 0;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .tools .box{background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(30,40,60,.12);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;}
+  .cls{border:2px solid var(--bd);background:#fff;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;}
+  .cls.on{background:var(--pur);border-color:var(--pur);color:#fff;}
+  #q{flex:1;min-width:180px;border:2px solid var(--bd);border-radius:999px;padding:9px 16px;font:inherit;}
+  main{max-width:1100px;margin:18px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+  .w{background:#fff;border:2px solid var(--bd);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:10px;}
+  .w .top{display:flex;gap:10px;align-items:center;}
+  .w .ic{font-size:34px;flex:none;}
+  .w .no{font-weight:900;color:var(--pur);background:var(--purL);border-radius:10px;padding:2px 10px;font-variant-numeric:tabular-nums;}
+  .w h2{margin:0;font-size:19px;line-height:1.35;word-break:break-word;}
+  .w a.go{display:block;text-align:center;background:var(--org);color:#fff;text-decoration:none;font-weight:900;border-radius:14px;padding:11px;font-size:17px;}
+  .w a.go:hover{filter:brightness(1.08);}
+  details{border-top:1px dashed var(--bd);padding-top:8px;}
+  summary{cursor:pointer;font-weight:700;color:var(--blue);}
+  dl{margin:8px 0 0;font-size:14px;line-height:1.5;}
+  dt{font-weight:900;color:var(--sub);font-size:12.5px;margin-top:6px;}
+  dd{margin:0;white-space:pre-wrap;word-break:break-word;}
+  .none{grid-column:1/-1;text-align:center;color:var(--sub);padding:40px;}
+  footer{text-align:center;color:var(--sub);font-size:13px;padding:0 16px 30px;line-height:1.7;}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl"></h1>
+  <p id="note"></p>
+</header>
+<div class="tools"><div class="box" id="clsBox"><input id="q" type="search" placeholder="🔍 作品番号（例 1-12）や作品名でさがす"></div></div>
+<main id="grid"></main>
+<footer>
+  この作品は、中学生が書いた「注文書」をもとに、AIがプログラムを書いたものです。<br>
+  作品の下の「AIが考えて足したところ」は、注文書に書かれていなかったところです。<br>
+  <span id="built"></span>
+</footer>
+<script>
+const DATA = {"meta": {"title": "みんなのアプリ展", "note": "3年技術「言葉でアプリをつくろう」で、みんなの注文書をもとにAIが作ったアプリです。", "built": "2026-12-02 09:17"}, "works": []};
+(() => {
+  const D = DATA || { meta: { title: 'みんなのアプリ展', note: '' }, works: [] };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ICONS = [[/タイマー|時間|カウント|残り/, '⏱'], [/チェック|わすれ|忘れ|持ち物/, '✅'], [/くじ|ルーレット|ランダム|決め|抽選/, '🎲'],
+    [/クイズ|問題|おぼえ|覚え|単語|暗記|テスト/, '🧠'], [/計算|割り勘|平均|点数|得点|合計/, '🧮'], [/音|曲|リズム|楽器|メトロノーム/, '🎵'],
+    [/ゲーム|あそ|遊/, '🎮'], [/練習|部活|トレーニング/, '💪'], [/料理|レシピ|給食|ごはん/, '🍙'], [/天気|服装/, '🌤']];
+  const pick = s => (ICONS.find(([re]) => re.test(s)) || [])[1];
+  const icon = w => pick(w.title) || pick(Object.values(w.order || {}).join(' ')) || '✨';
+  document.getElementById('ttl').textContent = D.meta.title;
+  document.getElementById('note').textContent = D.meta.note || '';
+  document.getElementById('built').textContent = D.meta.built ? '更新：' + D.meta.built : '';
+  const classes = [...new Set(D.works.map(w => w.cls))];
+  let cur = '';
+  const clsBox = document.getElementById('clsBox');
+  if (classes.length > 1) {
+    clsBox.insertAdjacentHTML('afterbegin', ['', ...classes].map(c => `<button class="cls${c === '' ? ' on' : ''}" data-c="${esc(c)}">${c === '' ? 'ぜんぶ' : esc(c) + '組'}</button>`).join(''));
+    clsBox.addEventListener('click', e => {
+      const b = e.target.closest('.cls'); if (!b) return;
+      cur = b.dataset.c; clsBox.querySelectorAll('.cls').forEach(x => x.classList.toggle('on', x === b)); draw();
+    });
+  }
+  const q = document.getElementById('q');
+  q.addEventListener('input', draw);
+  function draw() {
+    const k = q.value.trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[ー−–]/g, '-');
+    const ws = D.works.filter(w => (!cur || w.cls === cur) && (!k || w.id === k || (k.includes('-') && w.id.startsWith(k)) || w.title.includes(k)));
+    document.getElementById('grid').innerHTML = ws.length ? ws.map(w => `
+      <article class="w">
+        <div class="top"><span class="ic">${icon(w)}</span><span class="no">${esc(w.id)}</span></div>
+        <h2>${esc(w.title)}</h2>
+        <a class="go" href="apps/${encodeURIComponent(w.id)}/">▶ ためす</a>
+        ${w.order ? `<details><summary>📋 注文書を見る</summary><dl>${Object.entries(w.order).filter(([, v]) => v).map(([l, v]) => `<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>` : ''}
+      </article>`).join('') : `<div class="none">${D.works.length ? '見つかりません' : '🛠 作品はただいま準備中です。もうしばらくお待ちください'}</div>`;
+  }
+  draw();
+})();
+</script>
+</body>
+</html>
