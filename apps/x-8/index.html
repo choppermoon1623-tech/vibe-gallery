@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>スマホを使わずに時間を守る</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:#0b0f14;color:#e6edf3;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+  header{height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1f2933;padding-top:env(safe-area-inset-top)}
+  h1{margin:0;font-size:17px;letter-spacing:.02em}
+  .app{height:calc(100dvh - 48px);min-height:520px;display:flex;flex-direction:column;max-width:900px;margin:0 auto;padding:8px 12px}
+  .money{flex:2;display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding-bottom:6px}
+  .label{font-size:14px;color:#8b98a5}
+  .balance{font-size:clamp(34px,10vw,64px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+  .balance small{font-size:.4em;color:#8b98a5;margin-left:6px}
+  .change{font-size:16px;font-weight:700}
+  .up{color:#22c55e}.down{color:#ef4444}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{background:#141b23;border:1px solid #1f2933;border-radius:10px;padding:6px 10px;font-size:13px;flex:1;min-width:95px}
+  .chip b{display:block;font-size:15px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .main-btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700;color:#fff;background:#16a34a;cursor:pointer}
+  .main-btn.stop{background:#b91c1c}
+  .main-btn:active{opacity:.8}
+  .graph{flex:3;display:flex;flex-direction:column;min-height:0;border-top:1px solid #1f2933;padding-top:6px}
+  .chartwrap{flex:1;position:relative;min-height:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ranges{display:flex;gap:6px;margin-top:6px}
+  .ranges button{flex:1;padding:10px 0;font-size:15px;font-weight:700;border-radius:10px;border:1px solid #1f2933;background:#141b23;color:#8b98a5;cursor:pointer}
+  .ranges button.on{background:#e6edf3;color:#0b0f14}
+  header{gap:10px}
+  .tick{font-size:12px;font-weight:800;color:#0b0f14;background:#22c55e;border-radius:6px;padding:2px 6px;letter-spacing:.06em}
+  .live{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#8b98a5}
+  .live i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.6s infinite}
+  .live.off i{background:#57606a;animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  .balance.flash{animation:flash .9s ease}
+  @keyframes flash{0%{color:#22c55e;text-shadow:0 0 18px rgba(34,197,94,.7)}100%{color:#e6edf3}}
+  .chip{transition:border-color .3s}
+  .chip.hot{border-color:#f59e0b}
+  .tip{position:absolute;pointer-events:none;background:#e6edf3;color:#0b0f14;font-size:12px;font-weight:700;border-radius:8px;padding:4px 8px;white-space:nowrap;transform:translate(-50%,-120%);display:none;z-index:2}
+  .log{max-width:900px;margin:0 auto;padding:6px 12px 0}
+  .log h2{font-size:14px;color:#8b98a5;margin:10px 0 6px;font-weight:600}
+  .log table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  .log td{padding:8px 4px;border-bottom:1px solid #1f2933}
+  .log td:last-child{text-align:right;color:#22c55e;font-weight:700}
+  .log .empty{color:#57606a;font-size:13px}
+  .stats{display:flex;gap:6px;margin-top:4px}
+  .stats div{flex:1;background:#141b23;border:1px solid #1f2933;border-radius:10px;padding:8px 10px;font-size:12px;color:#8b98a5}
+  .stats b{display:block;color:#e6edf3;font-size:16px;font-variant-numeric:tabular-nums}
+  footer{max-width:900px;margin:0 auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom));font-size:13px;color:#8b98a5;line-height:1.6}
+  footer h2{font-size:14px;margin:0 0 4px;color:#e6edf3}
+  footer ul{margin:0;padding-left:20px}
+
+  .what{margin-left:8px;font-size:12px;font-weight:700;color:#0b0f14;background:#f59e0b;border:0;border-radius:999px;padding:3px 10px;cursor:pointer;vertical-align:1px}
+  .what:active{opacity:.8}
+  .aboutcard{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#1a2430,#141b23);border:1px solid #2b3a48;border-radius:14px;padding:12px 14px;margin:10px 0 4px;cursor:pointer}
+  .aboutcard .coin{flex:none;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 60%,#b45309);color:#4a2b00;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #78350f inset}
+  .aboutcard b{display:block;font-size:15px;color:#e6edf3}
+  .aboutcard span{font-size:12px;color:#8b98a5}
+  #about{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+  #about.on{display:flex}
+  #about .sheet{background:#0f151c;border:1px solid #1f2933;border-radius:18px 18px 0 0;max-width:640px;width:100%;max-height:92dvh;overflow:auto;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  #about h2{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:10px}
+  #about h3{margin:18px 0 6px;font-size:15px;color:#f59e0b}
+  #about p{margin:6px 0;line-height:1.7;font-size:14px;color:#c9d4de}
+  #about .quote{border-left:3px solid #f59e0b;background:#141b23;border-radius:0 10px 10px 0;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.7;color:#e6edf3}
+  #about table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  #about td,#about th{padding:7px 6px;border-bottom:1px solid #1f2933;text-align:left}
+  #about th{color:#8b98a5;font-weight:600;font-size:12px}
+  #about td:last-child{color:#22c55e;font-weight:700;text-align:right}
+  #about ol{margin:6px 0;padding-left:1.4em;font-size:14px;line-height:1.8;color:#c9d4de}
+  .sim{background:#141b23;border:1px solid #1f2933;border-radius:12px;padding:12px}
+  .sim input{width:100%;accent-color:#22c55e}
+  .sim .big{font-size:30px;font-weight:800;color:#22c55e;font-variant-numeric:tabular-nums}
+  .sim .row{display:flex;gap:6px;margin-top:8px}
+  .sim .row div{flex:1;background:#0b0f14;border-radius:10px;padding:6px 8px;font-size:12px;color:#8b98a5}
+  .sim .row b{display:block;color:#e6edf3;font-size:15px;font-variant-numeric:tabular-nums}
+  .closeb{width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;background:#e6edf3;color:#0b0f14;cursor:pointer}
+</style>
+</head>
+<body>
+<header><span class="tick">PLC</span><h1>スマホを使わずに時間を守る</h1><span class="live off" id="live"><i></i><span id="liveTxt">停止中</span></span></header>
+
+<div class="app">
+  <section class="money">
+    <div>
+      <div class="label">いまのペリカ<button class="what" id="whatBtn">ペリカとは？</button></div>
+      <div class="balance"><span id="bal">0</span><small>ペリカ</small></div>
+      <div class="change" id="chg">&nbsp;</div>
+    </div>
+    <div class="chips">
+      <div class="chip">使わない時間<b id="el">--</b></div>
+      <div class="chip">いまの倍率<b id="mul">--</b></div>
+      <div class="chip">次に増えるまで<b id="nx">--</b></div>
+    </div>
+    <button class="main-btn" id="btn">スマホを使わない時間をスタート</button>
+  </section>
+
+  <section class="graph">
+    <div class="chartwrap" id="cw"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
+    <div class="ranges" id="ranges">
+      <button data-d="1" class="on">1日</button>
+      <button data-d="7">1週間</button>
+      <button data-d="30">1ヶ月</button>
+      <button data-d="90">3ヶ月</button>
+      <button data-d="365">1年</button>
+    </div>
+  </section>
+</div>
+
+<section class="log">
+  <div class="aboutcard" id="aboutCard" role="button" tabindex="0">
+    <div class="coin">P</div>
+    <div><b>ペリカとは？ ─ スマホを置いた時間が「お金」になる</b><span>作者がこめた思い・ふえ方・何時間でいくらたまるかを見る ›</span></div>
+  </div>
+  <div class="stats">
+    <div>きょう使わなかった時間<b id="sToday">--</b></div>
+    <div>いちばん長い記録<b id="sBest">--</b></div>
+    <div>記録の回数<b id="sCount">--</b></div>
+  </div>
+  <h2>取引の記録（さいきんの10回）</h2>
+  <table id="logT"></table>
+</section>
+
+
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT">
+ <div class="sheet">
+  <h2 id="aboutT"><span class="coin" style="width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,#f59e0b 60%,#b45309);color:#4a2b00;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">P</span>ペリカとは？</h2>
+  <p>「<b>ペリカ</b>」は、このアプリの中だけで使う<b>仮想のお金</b>です。スマホを使わずにすごした時間が、そのままペリカになってたまっていきます。（本物のお金ではありません）</p>
+
+  <h3>📣 作者がこのアプリにこめたこと</h3>
+  <div class="quote">スマホを使いすぎて、やるべきことに手がつかない。<br>スマホを使いすぎて、時間をうばわれる。</div>
+  <p>そんななやみから生まれたアプリです。目に見えない「時間」を、目に見える「お金」に置きかえて、株価のようなグラフで表しました。スマホを置いた時間は、うばわれた時間ではなく、<b>自分のために守った時間＝たまっていく財産</b>。グラフが右上がりにのびていくのを見ると、「もう少しがまんしよう」と思えるはずです。</p>
+
+  <h3>📈 ペリカのふえ方</h3>
+  <table>
+   <tr><th>使わない時間</th><th>倍率</th><th>30分ごとに</th></tr>
+   <tr><td>0〜4時間</td><td>1倍</td><td>10ペリカ</td></tr>
+   <tr><td>4〜6時間</td><td>1.2倍</td><td>12ペリカ</td></tr>
+   <tr><td>6〜8時間</td><td>1.44倍</td><td>14.4ペリカ</td></tr>
+   <tr><td>8時間〜</td><td>1.728倍</td><td>17.28ペリカ</td></tr>
+  </table>
+  <p>長く続けるほど、ふえ方が大きくなります。とちゅうでスマホを使うと、たまったペリカは残りますが、倍率は1倍にもどります。</p>
+
+  <h3>🧮 ためしてみよう：何時間がまんすると？</h3>
+  <div class="sim">
+   <div style="font-size:13px;color:#8b98a5">スマホを使わない時間：<b id="simH" style="color:#e6edf3;font-size:16px">3時間</b></div>
+   <input type="range" id="simR" min="0.5" max="12" step="0.5" value="3" aria-label="スマホを使わない時間">
+   <div class="big"><span id="simP">0</span> <small style="font-size:14px;color:#8b98a5">ペリカ</small></div>
+   <div class="row">
+    <div>1週間（毎日）<b id="simW">0</b></div>
+    <div>1か月（30日）<b id="simM">0</b></div>
+    <div>1年<b id="simY">0</b></div>
+   </div>
+  </div>
+
+  <h3>🙌 つかい方</h3>
+  <ol>
+   <li>スマホを置くときに「スマホを使わない時間をスタート」をおす。</li>
+   <li>スマホを使ったら「スマホを使った（ここで区切る）」をおす。</li>
+   <li>グラフと取引の記録で、守った時間がどれだけたまったかを見る。期間のボタンで1日〜1年まで見られます。</li>
+  </ol>
+  <button class="closeb" id="aboutClose">わかった！ ペリカをためる</button>
+ </div>
+</div>
+<footer>
+  <h2>AIが考えて足したところ</h2>
+  <ul>
+    <li>時間をはかるために「スタート」と「スマホを使った」ボタンを足した。使ったと押すと、たまったペリカは残り、倍率は最初にもどる。</li>
+    <li>倍率は4時間で1.2倍、6時間で1.44倍、8時間で1.728倍と、かけ算で増える。ペリカは30分ごとにまとめて増える。</li>
+    <li>範囲ボタンはグラフの下に横並びにした。記録はこの端末の中にだけ残る。</li>
+  </ul>
+</footer>
+
+<script>
+const HALF = 30*60*1000;
+const KEY = 'vibe-x8-pelica_sessions_v1';
+let lastBal = null, hover = null, lastLog = '';
+let sessions = [];
+let rangeDays = 1;
+
+try {
+  const s = localStorage.getItem(KEY);
+  if (s) { const a = JSON.parse(s); if (Array.isArray(a)) sessions = a; }
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(sessions.slice(-500))); } catch(e) {}
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+// 使わなかった時間(ms)から、増えたペリカを計算
+function earn(ms) {
+  if (ms <= 0) return 0;
+  const n = Math.floor(ms / HALF);
+  const c0 = Math.min(n, 8);
+  const c1 = clamp(n - 8, 0, 4);
+  const c2 = clamp(n - 12, 0, 4);
+  const c3 = Math.max(n - 16, 0);
+  return 10 * (c0 + 1.2*c1 + 1.44*c2 + 1.728*c3);
+}
+
+function multAt(ms) {
+  const h = ms / 3600000;
+  if (h >= 8) return 1.728;
+  if (h >= 6) return 1.44;
+  if (h >= 4) return 1.2;
+  return 1;
+}
+
+function balanceAt(t, now) {
+  let sum = 0;
+  for (const s of sessions) {
+    if (t <= s.start) continue;
+    const end = s.end == null ? now : s.end;
+    sum += earn(Math.min(t, end) - s.start);
+  }
+  return sum;
+}
+
+function active() {
+  const l = sessions[sessions.length - 1];
+  return l && l.end == null ? l : null;
+}
+
+function fmt(v) {
+  return (Math.round(v * 10) / 10).toLocaleString('ja-JP', {maximumFractionDigits: 1});
+}
+
+function fmtDur(ms) {
+  const s = Math.floor(ms / 1000);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return h + '時間' + String(m).padStart(2,'0') + '分' + String(sec).padStart(2,'0') + '秒';
+}
+
+const $ = id => document.getElementById(id);
+const btn = $('btn');
+
+btn.addEventListener('click', () => {
+  const a = active();
+  const now = Date.now();
+  if (a) {
+    if (!confirm('スマホを使いましたか？ ペリカは残りますが、倍率は最初にもどります。')) return;
+    a.end = now;
+  } else {
+    sessions.push({start: now, end: null});
+  }
+  save();
+  update();
+});
+
+$('ranges').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  rangeDays = Number(b.dataset.d);
+  [...$('ranges').children].forEach(x => x.classList.toggle('on', x === b));
+  update();
+});
+
+function update() {
+  const now = Date.now();
+  const a = active();
+  const bal = balanceAt(now, now);
+  $('bal').textContent = fmt(bal);
+  if (lastBal !== null && bal > lastBal + 0.01) { const b = document.querySelector('.balance'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
+  lastBal = bal;
+  $('live').classList.toggle('off', !a); $('liveTxt').textContent = a ? 'たまり中' : '停止中';
+  $('mul').parentNode.classList.toggle('hot', !!a && multAt(now - a.start) > 1);
+  stats(now);
+
+  const from = now - rangeDays * 86400000;
+  const diff = bal - balanceAt(from, now);
+  const names = {1:'1日',7:'1週間',30:'1ヶ月',90:'3ヶ月',365:'1年'};
+  const c = $('chg');
+  c.textContent = (diff >= 0 ? '▲ +' : '▼ ') + fmt(diff) + ' ペリカ（' + names[rangeDays] + '）';
+  c.className = 'change ' + (diff >= 0 ? 'up' : 'down');
+
+  if (a) {
+    const d = now - a.start;
+    $('el').textContent = fmtDur(d);
+    $('mul').textContent = '×' + multAt(d);
+    const rest = HALF - d % HALF;
+    const nm = multAt(Math.floor(d / HALF + 1) * HALF);
+    $('nx').textContent = Math.floor(rest/60000) + ':' + String(Math.floor(rest/1000)%60).padStart(2,'0') + '（+' + fmt(10*nm) + '）';
+    btn.textContent = 'スマホを使った（ここで区切る）';
+    btn.classList.add('stop');
+  } else {
+    $('el').textContent = 'お休み中';
+    $('mul').textContent = '×1';
+    $('nx').textContent = '--';
+    btn.textContent = 'スマホを使わない時間をスタート';
+    btn.classList.remove('stop');
+  }
+  draw(now);
+}
+
+function shortDur(ms) { const m = Math.floor(ms / 60000); return Math.floor(m / 60) + '時間' + String(m % 60).padStart(2, '0') + '分'; }
+function stats(now) {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+  let today = 0, best = 0;
+  sessions.forEach(s => { const e = s.end == null ? now : s.end; best = Math.max(best, e - s.start);
+    today += Math.max(0, e - Math.max(s.start, d0.getTime())); });
+  $('sToday').textContent = shortDur(today); $('sBest').textContent = shortDur(best); $('sCount').textContent = sessions.length + '回';
+  const rows = sessions.slice(-10).reverse().map(s => { const e = s.end == null ? now : s.end, st = new Date(s.start);
+    return '<tr><td>' + (st.getMonth() + 1) + '/' + st.getDate() + ' ' + st.getHours() + ':' + String(st.getMinutes()).padStart(2, '0') + (s.end == null ? ' 〜 いま' : '') + '</td><td>' + shortDur(e - s.start) + '</td><td>+' + fmt(earn(e - s.start)) + '</td></tr>'; }).join('');
+  const html = rows || '<tr><td class="empty">まだ記録がありません。「スタート」を押すと記録が始まります。</td></tr>';
+  if (html !== lastLog) { $('logT').innerHTML = html; lastLog = html; }
+}
+const cw = $('cw');
+cw.addEventListener('pointermove', e => { const r = cw.getBoundingClientRect(); hover = e.clientX - r.left; draw(Date.now()); });
+cw.addEventListener('pointerleave', () => { hover = null; $('tip').style.display = 'none'; draw(Date.now()); });
+
+function tickLabel(t) {
+  const d = new Date(t);
+  if (rangeDays === 1) return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+  if (rangeDays === 365) return (d.getMonth()+1) + '月';
+  return (d.getMonth()+1) + '/' + d.getDate();
+}
+
+function draw(now) {
+  const cv = $('cv');
+  const r = cv.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const W = Math.max(1, r.width), H = Math.max(1, r.height);
+  if (cv.width !== Math.round(W*dpr) || cv.height !== Math.round(H*dpr)) {
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+
+  const L = 46, R = 8, T = 10, B = 22;
+  const pw = W - L - R, ph = H - T - B;
+  const t0 = now - rangeDays * 86400000;
+  const N = 120;
+  const pts = [];
+  let max = 0, min = Infinity;
+  for (let i = 0; i <= N; i++) {
+    const t = t0 + (now - t0) * i / N;
+    const v = balanceAt(t, now);
+    pts.push([t, v]);
+    if (v > max) max = v;
+    if (v < min) min = v;
+  }
+  if (max - min < 10) max = min + 10;
+  const span = max - min;
+
+  const X = t => L + (t - t0) / (now - t0) * pw;
+  const Y = v => T + ph - (v - min) / span * ph;
+
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#8b98a5';
+  ctx.strokeStyle = '#1f2933';
+  ctx.lineWidth = 1;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const v = min + span * i / 4;
+    const y = Y(v);
+    ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke();
+    ctx.fillText(fmt(v), L - 5, y);
+  }
+  ctx.textBaseline = 'top';
+  for (let i = 0; i <= 4; i++) {
+    const t = t0 + (now - t0) * i / 4;
+    const x = X(t);
+    ctx.textAlign = i === 0 ? 'left' : (i === 4 ? 'right' : 'center');
+    ctx.fillText(tickLabel(t), x, H - B + 6);
+  }
+
+  const up = pts[N][1] >= pts[0][1];
+  const col = up ? '#22c55e' : '#ef4444';
+
+  const g = ctx.createLinearGradient(0, T, 0, T + ph);
+  g.addColorStop(0, up ? 'rgba(34,197,94,.35)' : 'rgba(239,68,68,.35)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath();
+  pts.forEach((p, i) => { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); });
+  ctx.lineTo(X(now), T + ph);
+  ctx.lineTo(X(t0), T + ph);
+  ctx.closePath();
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, i) => { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); });
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  const last = pts[N];
+  const pulse = 4 + 3 * Math.abs(Math.sin(now / 400));
+  ctx.beginPath(); ctx.arc(X(last[0]), Y(last[1]), pulse + 3, 0, Math.PI * 2);
+  ctx.fillStyle = up ? 'rgba(34,197,94,.25)' : 'rgba(239,68,68,.25)'; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(X(last[0]), Y(last[1]), 4, 0, Math.PI * 2);
+  ctx.fillStyle = col;
+  ctx.fill();
+  // 指でなぞると、その時のペリカを表示
+  if (hover !== null && hover >= L && hover <= W - R) {
+    const t = t0 + (hover - L) / pw * (now - t0), v = balanceAt(t, now);
+    ctx.strokeStyle = '#8b98a5'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(hover, T); ctx.lineTo(hover, T + ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(hover, Y(v), 5, 0, Math.PI * 2); ctx.fillStyle = '#e6edf3'; ctx.fill();
+    const d = new Date(t), tip = $('tip');
+    tip.textContent = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + '　' + fmt(v) + ' ペリカ';
+    tip.style.left = Math.min(W - 70, Math.max(70, hover)) + 'px'; tip.style.top = Y(v) + 'px'; tip.style.display = 'block';
+  }
+}
+
+window.addEventListener('resize', update);
+update();
+setInterval(update, 1000);
+
+// ---- ペリカとは？ ----
+(function(){
+  const ab=document.getElementById('about');
+  function fmt(v){return Math.round(v).toLocaleString('ja-JP');}
+  function sim(){
+    const h=+document.getElementById('simR').value,ms=h*3600000,v=earn(ms);
+    document.getElementById('simH').textContent=(h%1?h:h.toFixed(0))+'時間';
+    document.getElementById('simP').textContent=(Math.round(v*10)/10).toLocaleString('ja-JP');
+    document.getElementById('simW').textContent=fmt(v*7)+'P';
+    document.getElementById('simM').textContent=fmt(v*30)+'P';
+    document.getElementById('simY').textContent=fmt(v*365)+'P';
+  }
+  function open(){ab.classList.add('on');sim();}
+  function close(){ab.classList.remove('on');try{localStorage.setItem('vibe-x8-about-seen','1');}catch(e){}}
+  document.getElementById('simR').addEventListener('input',sim);
+  document.getElementById('whatBtn').onclick=open;
+  document.getElementById('aboutCard').onclick=open;
+  document.getElementById('aboutClose').onclick=close;
+  ab.addEventListener('click',e=>{if(e.target===ab)close();});
+  let seen=false;try{seen=!!localStorage.getItem('vibe-x8-about-seen');}catch(e){}
+  if(!seen)setTimeout(open,400);
+})();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

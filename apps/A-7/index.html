@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日中にやることチェックリスト</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:16px 12px 30px;
+    font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Yu Gothic","Meiryo",sans-serif;
+    background:#ffeef5 radial-gradient(#ffd6e6 1.5px,transparent 1.6px) 0 0/22px 22px;color:#4a3340;font-size:20px;
+  }
+  h1{text-align:center;font-size:clamp(19px,5vw,34px);margin:6px 0 4px;color:#e0508a;letter-spacing:.04em;text-shadow:2px 2px 0 #fff}
+  .date{text-align:center;color:#b0607f;font-size:16px;margin:0 0 18px}
+  .date b{color:#e0508a}
+  .note{
+    position:relative;max-width:720px;margin:0 auto;
+    background-color:#fffef8;
+    background-image:linear-gradient(#d6ece5 1px,transparent 1px),linear-gradient(90deg,#d6ece5 1px,transparent 1px);
+    background-size:38px 38px;
+    border-radius:6px 18px 18px 6px;
+    padding:26px 18px 18px 42px;box-shadow:0 10px 26px rgba(224,80,138,.18),0 2px 0 #f3d9e4;
+  }
+  .note::before{content:"";position:absolute;left:12px;top:18px;bottom:18px;width:14px;
+    background:radial-gradient(circle at 7px 7px,#f6c9da 5px,#c98aa5 5.5px,transparent 6px) 0 0/14px 34px repeat-y}
+  .tape{position:absolute;top:-14px;width:110px;height:30px;background:rgba(255,170,200,.75);transform:rotate(-4deg);
+    background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px)}
+  .tape.l{left:30px}.tape.r{right:30px;transform:rotate(5deg);background-color:rgba(150,210,230,.75)}
+  .add{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .add input{flex:1 1 220px;font-size:20px;padding:12px 14px;border:3px solid #ffb3cf;border-radius:14px;background:#fff;min-width:0;font-family:inherit;color:#4a3340}
+  .add input:focus{outline:none;border-color:#ff6fa5;box-shadow:0 0 0 4px #ffe0ec}
+  .add button{font-size:20px;padding:12px 20px;border:none;border-radius:14px;background:linear-gradient(180deg,#ff86b4,#ff5f99);color:#fff;font-weight:bold;cursor:pointer;font-family:inherit;min-height:52px;box-shadow:0 4px 0 #d9457c}
+  .add button:active{transform:translateY(3px);box-shadow:0 1px 0 #d9457c}
+  .progress{background:#fff;border:2px solid #ffb3cf;border-radius:16px;padding:10px 14px;margin-bottom:16px}
+  .bar{height:18px;background:#ffe3ee;border-radius:9px;overflow:hidden;margin-top:6px;position:relative}
+  .bar div{height:100%;width:0;background:linear-gradient(90deg,#ffb0cf,#ff4f93);border-radius:9px;transition:width .5s cubic-bezier(.3,1.4,.6,1)}
+  #cheer{font-weight:bold;color:#e0508a;margin-top:4px}
+  ul{list-style:none;margin:0;padding:0}
+  #list li{
+    position:relative;display:flex;align-items:center;gap:10px;
+    background:#fff;border:3px solid #dfe5e8;border-radius:16px;
+    padding:10px;margin-bottom:10px;min-height:76px;
+    transition:background .3s,border-color .3s,transform .2s;
+  }
+  #list li:hover{transform:translateX(2px)}
+  #list li.done{background:#ffc9de;border-color:#ff7aa8}
+  .star{flex:none;width:56px;height:56px;border:none;background:transparent;font-size:42px;line-height:1;cursor:pointer;color:#f2a900;padding:0;transition:transform .2s}
+  #list li.done .star{color:#e0287a}
+  .star:active{transform:scale(.8) rotate(-20deg)}
+  #list li.pop .star{animation:twinkle .5s ease}
+  @keyframes twinkle{40%{transform:scale(1.5) rotate(30deg)}}
+  .body{flex:1;min-width:0;cursor:pointer;word-break:break-word}
+  .t{font-size:22px;font-weight:bold}
+  #list li.done .t{text-decoration:line-through;text-decoration-color:#e0287a;text-decoration-thickness:3px}
+  .dots{color:#b9a5af}
+  .m{display:block;font-size:17px;color:#c2417a;margin-top:2px}
+  .del{flex:none;width:44px;height:44px;border:none;border-radius:50%;background:#f4eef1;color:#a38593;font-size:22px;cursor:pointer}
+  .del:hover{background:#ffe0ec;color:#e0508a}
+  #list li.empty{display:block;text-align:center;color:#a07088;padding:24px;border:2px dashed #ffc2d8;background:rgba(255,255,255,.6)}
+  .spark{position:absolute;pointer-events:none;font-size:20px;animation:spark .7s ease-out forwards}
+  @keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}}
+  .confetti{position:fixed;top:-30px;font-size:24px;pointer-events:none;z-index:9;animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+  .tools{display:flex;justify-content:flex-end;margin-top:6px}
+  .tools button{font-family:inherit;font-size:14px;border:none;background:none;color:#b0607f;text-decoration:underline;cursor:pointer}
+  .memo{max-width:720px;margin:22px auto 0;font-size:16px;background:#fff;border-radius:14px;padding:10px 16px;border:2px solid #ffd0e2}
+  .memo h2{font-size:18px;margin:4px 0;color:#e0508a}
+  .memo ul{list-style:disc;padding-left:22px}
+  .memo li{margin:0 0 4px}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+  #list li.pop{animation:pop .3s}
+</style>
+</head>
+<body>
+<h1>★ 今日中にやることチェックリスト ★</h1>
+<p class="date" id="date"></p>
+
+<div class="note">
+  <span class="tape l"></span><span class="tape r"></span>
+  <form class="add" id="form">
+    <input id="inp" type="text" maxlength="40" placeholder="やることを書こう（例：数学の宿題）" autocomplete="off">
+    <button type="submit">★ ついか</button>
+  </form>
+
+  <div class="progress">
+    <div id="count">できた 0 / 0 こ</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div id="cheer">まずは1つ書いてみよう！</div>
+  </div>
+
+  <ul id="list"></ul>
+  <div class="tools"><button type="button" id="clear">チェックしたものを片づける</button></div>
+</div>
+
+<div class="memo">
+  <h2>AIが考えて足したところ</h2>
+  <ul>
+    <li>「・・・」のあとの一言は、追加したときにAIが用意した言葉からランダムで付き、チェックすると「できた！」の言葉に変わります。</li>
+    <li>注文書の「入力・処理・出力」が空だったので、書いて追加→タップでチェック→ピンク色と音、進み具合の表示にしました。</li>
+    <li>まちがえて書いた項目を消す「×」ボタンと、この端末への自動保存を足しました。</li>
+  </ul>
+</div>
+
+<script>
+(function(){
+  var KEY="vibe-A7-kyou-checklist-v1";
+  var before=[
+    "ちょっとだけ始めれば、あとは進むよ！",
+    "5分だけやってみよう！",
+    "終わったらスッキリするよ！",
+    "今の自分ならできる！",
+    "これを終わらせて、ゆっくりしよう！",
+    "1つ減ると心が軽くなるよ！",
+    "未来の自分が感謝するよ！",
+    "さいしょの一歩がいちばん大事！"
+  ];
+  var after=[
+    "やったね！えらい！",
+    "ナイス！すごい！",
+    "できた！かっこいい！",
+    "ばっちり！その調子！",
+    "よくがんばった！",
+    "最高！自分をほめよう！"
+  ];
+  var items=[];
+  var audio=null;
+
+  function load(){
+    try{
+      var s=localStorage.getItem(KEY);
+      if(s){var a=JSON.parse(s);if(Array.isArray(a))items=a;}
+    }catch(e){items=[];}
+  }
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}
+  }
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+  function beep(freqs){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!audio)audio=new AC();
+      if(audio.state==="suspended")audio.resume();
+      var t=audio.currentTime;
+      freqs.forEach(function(f,i){
+        var o=audio.createOscillator(),g=audio.createGain();
+        o.type="sine";o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t+i*0.12);
+        g.gain.exponentialRampToValueAtTime(0.2,t+i*0.12+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t+i*0.12+0.2);
+        o.connect(g);g.connect(audio.destination);
+        o.start(t+i*0.12);o.stop(t+i*0.12+0.22);
+      });
+    }catch(e){}
+  }
+
+  var list=document.getElementById("list");
+  var inp=document.getElementById("inp");
+
+  function render(popId){
+    list.innerHTML="";
+    if(items.length===0){
+      var e=document.createElement("li");
+      e.className="empty";
+      e.textContent="まだ何もないよ。今日やることを書いてみよう！";
+      list.appendChild(e);
+    }
+    items.forEach(function(it){
+      var li=document.createElement("li");
+      li.className=(it.done?"done":"")+(it.id===popId?" pop":"");
+      li.setAttribute("data-id",it.id);
+
+      var st=document.createElement("button");
+      st.type="button";st.className="star";
+      st.textContent=it.done?"★":"☆";
+      st.setAttribute("aria-label",it.text+"をチェックする");
+      st.addEventListener("click",function(){toggle(it.id);});
+
+      var body=document.createElement("div");
+      body.className="body";
+      var t=document.createElement("span");t.className="t";t.textContent=it.text;
+      var d=document.createElement("span");d.className="dots";d.textContent=" ・・・";
+      var m=document.createElement("span");m.className="m";
+      m.textContent=it.done?("♡ "+it.after):("☆ "+it.msg);
+      body.appendChild(t);body.appendChild(d);body.appendChild(m);
+      body.addEventListener("click",function(){toggle(it.id);});
+
+      var del=document.createElement("button");
+      del.type="button";del.className="del";del.textContent="×";
+      del.setAttribute("aria-label",it.text+"を消す");
+      del.addEventListener("click",function(){remove(it.id);});
+
+      li.appendChild(st);li.appendChild(body);li.appendChild(del);
+      list.appendChild(li);
+    });
+    progress();
+  }
+
+  function progress(){
+    var n=items.length;
+    var d=items.filter(function(x){return x.done;}).length;
+    document.getElementById("count").textContent="できた "+d+" / "+n+" こ";
+    document.getElementById("fill").style.width=(n?d/n*100:0)+"%";
+    var c=document.getElementById("cheer");
+    if(n===0)c.textContent="まずは1つ書いてみよう！";
+    else if(d===n)c.textContent="🎉 ぜんぶ終わった！今日もよくがんばったね！";
+    else if(d===0)c.textContent="さあ、1つめをやっつけよう！";
+    else if(d/n>=0.5)c.textContent="もう半分すぎたよ！あと "+(n-d)+" こ！";
+    else c.textContent="いいね！あと "+(n-d)+" こ！";
+  }
+
+  function toggle(id){
+    items.forEach(function(it){
+      if(it.id===id){
+        it.done=!it.done;
+        if(it.done){
+          it.after=pick(after);
+          var all=items.every(function(x){return x.done;});
+          beep(all?[523,659,784,1047]:[659,880]);
+          setTimeout(function(){sparkle(id);if(all)confetti();},20);
+        }else{
+          beep([440]);
+        }
+      }
+    });
+    save();render(id);
+  }
+
+  function remove(id){
+    items=items.filter(function(it){return it.id!==id;});
+    save();render();
+  }
+
+  document.getElementById("form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var v=inp.value.trim();
+    if(!v){inp.focus();return;}
+    var id=Date.now()+Math.floor(Math.random()*1000);
+    items.push({id:id,text:v,msg:pick(before),after:"",done:false});
+    inp.value="";
+    save();render(id);
+    beep([784]);
+    inp.focus();
+  });
+
+  function sparkle(id){
+    var li=list.querySelector('[data-id="'+id+'"]');if(!li)return;
+    for(var i=0;i<8;i++){var sp=document.createElement("span");sp.className="spark";sp.textContent=i%2?"✦":"★";
+      var a=Math.PI*2*i/8;sp.style.left="28px";sp.style.top="24px";sp.style.color=i%2?"#ffb300":"#ff5f99";
+      sp.style.setProperty("--dx",Math.cos(a)*50+"px");sp.style.setProperty("--dy",Math.sin(a)*40+"px");
+      li.appendChild(sp);setTimeout(function(x){return function(){x.remove();};}(sp),800);}
+  }
+  function confetti(){
+    var em=["🎉","⭐","💖","🌸","✨","🎀"];
+    for(var i=0;i<30;i++){var c=document.createElement("span");c.className="confetti";c.textContent=pick(em);
+      c.style.left=Math.random()*100+"vw";c.style.animationDelay=Math.random()*.9+"s";document.body.appendChild(c);
+      setTimeout(function(x){return function(){x.remove();};}(c),3800);}
+  }
+  function clock(){
+    var n=new Date(),end=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),ms=end-n;
+    var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+    document.getElementById("date").innerHTML=(n.getMonth()+1)+"月"+n.getDate()+"日（"+"日月火水木金土"[n.getDay()]+"）　今日はあと <b>"+h+"時間"+m+"分</b>";
+  }
+  document.getElementById("clear").addEventListener("click",function(){
+    if(!items.some(function(x){return x.done;}))return;
+    if(!confirm("チェックした項目を片づけますか？"))return;
+    items=items.filter(function(x){return !x.done;});save();render();
+  });
+  clock();setInterval(clock,30000);
+  load();
+  render();
+})();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

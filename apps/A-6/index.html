@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>トレーニングメニュー</title>
+<style>
+*{box-sizing:border-box}
+:root{--pitch:#11823b;--pitch2:#0d6b30;--dark:#0b2416;--hard:#e63946;--mid:#f4a100;--easy:#2fae5b;--rest:#1f7ae0}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo",system-ui,sans-serif;color:#fff;font-size:19px;line-height:1.55;min-height:100vh;
+  background:repeating-linear-gradient(90deg,var(--pitch) 0 80px,var(--pitch2) 80px 160px) fixed}
+header{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));padding:18px 10px 10px;text-align:center}
+h1{margin:0;font-size:clamp(26px,6vw,38px);letter-spacing:.06em;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+h1 .ball{display:inline-block;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lead{margin:2px 0 0;opacity:.85;font-size:15px}
+main{max-width:720px;margin:0 auto;padding:10px 14px 30px}
+.card{background:rgba(255,255,255,.97);color:#12231a;border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{margin:0 0 12px;font-size:21px;display:flex;align-items:center;gap:8px}
+h2 .no{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;align-items:center;justify-content:center;font-size:16px}
+button{font-family:inherit;font-size:21px;font-weight:800;border:none;border-radius:14px;padding:14px 18px;cursor:pointer;min-height:56px;transition:transform .1s,filter .15s}
+button:active{transform:scale(.97)}
+button:disabled{filter:grayscale(.6);opacity:.7}
+.tempo{display:flex;gap:8px;flex-wrap:wrap}
+.tempo button{flex:1;min-width:0;background:#eef2ef;color:#12231a;border:3px solid #cfd8d2;font-size:17px;line-height:1.3;padding:10px 4px;white-space:nowrap}
+.tempo button .ic{display:block;font-size:24px}
+.tempo button small{display:block;font-size:13px;font-weight:600;opacity:.7}
+.tempo button.on{background:#fff6cc;border-color:#e0a800}
+.opt{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:#41584a}
+.opt label{cursor:pointer;display:flex;align-items:center;gap:6px}
+.opt input{width:20px;height:20px;accent-color:var(--pitch)}
+.big{width:100%;background:linear-gradient(180deg,#ff7a1a,#e8590c);color:#fff;box-shadow:0 5px 0 #a53e06}
+.go{width:100%;background:linear-gradient(180deg,#1fa34c,var(--pitch2));color:#fff;margin-top:14px;box-shadow:0 5px 0 #08431e}
+ol{padding:0;margin:12px 0 0;list-style:none;counter-reset:n}
+#list li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;padding:12px 10px;border-radius:14px;background:#f4f7f5;margin-bottom:8px;animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.95);opacity:.3}}
+#list li .emo{font-size:34px;grid-row:span 2}
+.badge{font-size:13px;color:#fff;padding:1px 10px;border-radius:20px;white-space:nowrap;font-weight:700;justify-self:start}
+.きつい{background:var(--hard)}.ふつう{background:var(--mid)}.かんたん{background:var(--easy)}
+.name{font-size:21px;font-weight:800}
+.reps{font-size:30px;font-weight:900;color:#c1121f;grid-row:1/span 2;grid-column:3}
+.reps small{font-size:15px}
+.howto{grid-column:2;font-size:13px;color:#56695d;line-height:1.4}
+.sum{font-size:14px;color:#56695d;margin:8px 2px 0}
+.hidden{display:none!important}
+#run{text-align:center;position:relative;overflow:hidden}
+#phase{font-size:18px;font-weight:800;margin:0;color:#41584a}
+#menuName{font-size:clamp(30px,8vw,46px);font-weight:900;margin:2px 0 0}
+#howto{font-size:15px;color:#56695d;margin:0 0 6px;min-height:1.4em}
+.dial{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:6px auto}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:16}
+.dial .bg{stroke:#e4ebe6}
+.dial .fg{stroke:var(--pitch);stroke-linecap:round;transition:stroke-dashoffset .3s}
+.dial.rest .fg{stroke:var(--rest)}
+.dial.ready .fg{stroke:#f4a100}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(90px,26vw,150px);font-weight:900;line-height:1;color:#c1121f;font-variant-numeric:tabular-nums}
+#count.bump{animation:bump .18s ease}
+@keyframes bump{50%{transform:scale(1.08)}}
+.dial.rest #count{color:var(--rest)}.dial.ready #count{color:#d68a00}
+#total{font-size:22px;font-weight:800}
+#hint{font-size:17px;color:#41584a;min-height:28px;margin:4px 0}
+.steps{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}
+.steps span{width:38px;height:8px;border-radius:4px;background:#dfe6e1}
+.steps span.done{background:var(--pitch)}.steps span.now{background:#f4a100}
+.ctrl{display:flex;gap:10px;margin-top:12px}
+.ctrl button{flex:1;font-size:17px;white-space:nowrap;padding:14px 8px}
+.pause{background:#eef2ef;color:#12231a;border:3px solid #cfd8d2}
+.stop{background:#3b4a41;color:#fff}
+.confetti{position:absolute;top:-20px;font-size:26px;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+.note{color:#e6f4ea;margin-top:20px;background:rgba(0,0,0,.35);border-radius:16px;padding:12px 16px}
+.note h2{font-size:17px;color:#fff;margin:0 0 4px}
+.note ul{margin:0;padding-left:22px;font-size:15px}
+.small{font-size:15px;color:#56695d;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><h1><span class="ball">⚽</span> トレーニングメニュー</h1><p class="lead">器具なし・体ひとつでできるメニューを決めよう</p></header>
+<main>
+
+<div id="setup">
+  <div class="card">
+    <h2><span class="no">1</span>1回のスピードをえらぶ</h2>
+    <div class="tempo" id="tempoBtns">
+      <button data-t="3"><span class="ic">🐢</span>ゆっくり<small>1回3秒</small></button>
+      <button data-t="2" class="on"><span class="ic">🏃</span>ふつう<small>1回2秒</small></button>
+      <button data-t="1"><span class="ic">⚡</span>はやい<small>1回1秒</small></button>
+    </div>
+    <div class="opt">
+      <label><input type="checkbox" id="voice" checked>声で数える</label>
+      <label><input type="checkbox" id="snd" checked>音を出す</label>
+    </div>
+    <p class="small">音に合わせて1回ずつ動くよ。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">2</span>メニューを決める</h2>
+    <button class="big" id="drawBtn">🎲 メニューを決める！</button>
+    <ol id="list"></ol>
+    <p class="sum hidden" id="sum"></p>
+    <p class="small hidden" id="restNote">★ 30回をこえるメニューのあとは、15秒の休けいがあるよ。</p>
+    <button class="go hidden" id="startBtn">▶ スタート</button>
+  </div>
+</div>
+
+<div id="run" class="card hidden">
+  <p id="phase">じゅんび</p>
+  <p id="menuName"></p>
+  <p id="howto"></p>
+  <div class="steps" id="steps"></div>
+  <div class="dial ready" id="dial">
+    <svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" id="ring" cx="100" cy="100" r="88"/></svg>
+    <div id="count">3</div>
+  </div>
+  <div id="total"></div>
+  <p id="hint"></p>
+  <div class="ctrl">
+    <button class="pause" id="pauseBtn">⏸ 一時停止</button>
+    <button class="stop" id="stopBtn">■ やめてもどる</button>
+  </div>
+</div>
+
+<div class="note">
+  <h2>AIが考えて足したところ</h2>
+  <ul>
+    <li>メニューは4つ。「きつい」「かんたん」を必ず1つ以上入れ、回数は1〜50回からランダムで決めた。スピードは3種類から選べる。</li>
+    <li>15秒の休けいは、30回をこえたメニューが終わったあとに入れた（さいごのメニューのあとはなし）。</li>
+    <li>各メニューの前に3秒のじゅんびを入れた。トレーニングの種類は器具なしのものを私が選んだ。</li>
+  </ul>
+</div>
+</main>
+
+<script>
+const MENUS=[
+ {n:"バーピー",l:"きつい",e:"🔥",h:"しゃがむ→足を後ろへ→もどる→ジャンプ"},
+ {n:"ジャンプスクワット",l:"きつい",e:"🦘",h:"しゃがんでから、思いきり真上にジャンプ"},
+ {n:"腕立てふせ",l:"きつい",e:"💪",h:"頭からかかとまで一直線のまま、胸を床に近づける"},
+ {n:"マウンテンクライマー",l:"きつい",e:"⛰️",h:"腕立ての姿勢で、ひざを胸へ左右交互に引きつける"},
+ {n:"スクワット",l:"ふつう",e:"🏋️",h:"ひざがつま先より前に出すぎないように、おしりを後ろへ"},
+ {n:"腹筋",l:"ふつう",e:"🧱",h:"ひざを立て、おへそをのぞきこむように上体を起こす"},
+ {n:"背筋",l:"ふつう",e:"🦅",h:"うつぶせで、胸と足を少しだけ浮かせる"},
+ {n:"ランジ（前足を出す）",l:"ふつう",e:"🚶",h:"大きく一歩前へ。後ろのひざを床に近づける"},
+ {n:"もも上げ",l:"かんたん",e:"🦵",h:"その場で、ももを腰の高さまで上げる"},
+ {n:"かかと上げ",l:"かんたん",e:"🩰",h:"つま先立ちになって、ゆっくりおろす"},
+ {n:"ひざつき腕立てふせ",l:"かんたん",e:"🙌",h:"ひざを床について腕立てふせ"},
+ {n:"うで回し",l:"かんたん",e:"🔄",h:"肩から大きく、うでを回す"}
+];
+const NUMS=["ゼロ","いち","に","さん","よん","ご","ろく","なな","はち","きゅう","じゅう"];
+let tempo=2,plan=[],idx=0,cnt=0,timer=null,ac=null,paused=false,resume=null,wake=null;
+const $=id=>document.getElementById(id);
+const C=2*Math.PI*88;$("ring").style.strokeDasharray=C;
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function beep(f,d,v){
+  if(!$("snd").checked)return;
+  try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=f;o.type="sine";
+    g.gain.setValueAtTime(v||0.25,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+  }catch(e){}
+}
+function say(t){
+  if(!$("voice").checked||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=1.3;speechSynthesis.speak(u);}catch(e){}
+}
+function numWord(n){if(n<=10)return NUMS[n];const t=Math.floor(n/10),o=n%10;return (t>1?NUMS[t]:"")+"じゅう"+(o?NUMS[o]:"")}
+async function keepAwake(on){try{if(on&&navigator.wakeLock)wake=await navigator.wakeLock.request("screen");else if(wake){wake.release();wake=null}}catch(e){}}
+
+document.querySelectorAll("#tempoBtns button").forEach(b=>{
+  b.onclick=()=>{tempo=+b.dataset.t;document.querySelectorAll("#tempoBtns button").forEach(x=>x.classList.remove("on"));b.classList.add("on");beep(600,0.1)};
+});
+
+function render(){
+  const ol=$("list");ol.innerHTML="";
+  plan.forEach(m=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<span class="emo">${m.e}</span><span><span class="badge ${m.l}">${m.l}</span> <span class="name"></span></span><span class="reps">${m.r}<small>回</small></span><span class="howto"></span>`;
+    li.querySelector(".name").textContent=m.n;li.querySelector(".howto").textContent=m.h;
+    ol.appendChild(li);
+  });
+  const sec=plan.reduce((s,m)=>s+m.r*tempo+3,0)+plan.slice(0,-1).filter(m=>m.r>30).length*15;
+  $("sum").textContent=`ぜんぶで ${plan.reduce((s,m)=>s+m.r,0)} 回・およそ ${Math.ceil(sec/60)} 分（いまのスピードで）`;
+  $("sum").classList.remove("hidden");
+  $("restNote").classList.toggle("hidden",!plan.some(m=>m.r>30));
+  $("startBtn").classList.remove("hidden");
+}
+function makePlan(){
+  const hard=MENUS.filter(m=>m.l==="きつい"),easy=MENUS.filter(m=>m.l==="かんたん");
+  const h=pick(hard),e=pick(easy);
+  const rest=shuffle(MENUS.filter(m=>m!==h&&m!==e)).slice(0,2);
+  return shuffle([h,e,...rest]).map(m=>({...m,r:1+Math.floor(Math.random()*50)}));
+}
+$("drawBtn").onclick=()=>{
+  beep(500,0.1);$("drawBtn").disabled=true;$("startBtn").classList.add("hidden");
+  let k=0;
+  const t=setInterval(()=>{
+    plan=makePlan();render();$("startBtn").classList.add("hidden");
+    beep(400+k*40,0.05,0.12);
+    if(++k>=8){clearInterval(t);$("drawBtn").disabled=false;$("drawBtn").textContent="🎲 もう一度決める";render();beep(880,0.25);}
+  },110);
+};
+
+function setDial(frac,mode){
+  $("dial").className="dial "+(mode||"");
+  $("ring").style.strokeDashoffset=C*(1-Math.max(0,Math.min(1,frac)));
+}
+function steps(){
+  $("steps").innerHTML=plan.map((m,i)=>`<span class="${i<idx?"done":i===idx?"now":""}"></span>`).join("");
+}
+function show(phase,name,count,total,hint){
+  $("phase").textContent=phase;$("menuName").textContent=name;
+  const c=$("count");c.textContent=count;c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");
+  $("total").textContent=total;$("hint").textContent=hint||"";
+}
+function wait(ms,fn){resume=fn;timer=setTimeout(()=>{resume=null;fn()},ms)}
+
+function ready(sec){
+  const m=plan[idx];steps();
+  $("howto").textContent=m.e+" "+m.h;
+  show("メニュー "+(idx+1)+" / "+plan.length+"　じゅんび",m.n,sec,"全部で "+m.r+" 回","");
+  setDial((4-sec)/3,"ready");
+  beep(500,0.15);
+  if(sec===3)say("つぎは、"+m.n+"、"+m.r+"回");
+  wait(1000,()=>{if(sec>1)ready(sec-1);else{cnt=0;work();}});
+}
+function work(){
+  const m=plan[idx];cnt++;
+  show("いまやるのは："+m.l+"メニュー",m.n,cnt,"のこり "+(m.r-cnt)+" 回 ／ 全部で "+m.r+" 回","1回 "+tempo+" 秒のスピードで！");
+  setDial(cnt/m.r,"");
+  beep(cnt%10===0?1000:700,0.12);
+  say(m.r-cnt===0?"ラスト！":numWord(cnt));
+  wait(tempo*1000,()=>{if(cnt<m.r)work();else finishMenu();});
+}
+function finishMenu(){
+  const m=plan[idx];
+  beep(1000,0.15);setTimeout(()=>beep(1300,0.25),180);
+  if(idx>=plan.length-1){done();return;}
+  if(m.r>30)rest(15);else{idx++;ready(3);}
+}
+function rest(sec){
+  const next=plan[idx+1];
+  if(sec===15)say("休けい、15秒");
+  show("休けい中","😮‍💨 休けい",sec,"つぎは「"+next.n+"」"+next.r+"回","30回をこえたので休けい。息をととのえよう。");
+  $("howto").textContent="";
+  setDial(sec/15,"rest");
+  if(sec<=3)beep(600,0.1);
+  wait(1000,()=>{if(sec>1)rest(sec-1);else{idx++;ready(3);}});
+}
+function done(){
+  idx=plan.length;steps();
+  show("おわり！","おつかれさま！","🎉","ぜんぶ終わったよ！","");
+  $("howto").textContent="";setDial(1,"");
+  say("おつかれさま！ぜんぶ終わったよ");
+  beep(800,0.2);setTimeout(()=>beep(1000,0.2),250);setTimeout(()=>beep(1300,0.4),500);
+  $("stopBtn").textContent="■ もどる";$("pauseBtn").classList.add("hidden");
+  for(let i=0;i<24;i++){const s=document.createElement("span");s.className="confetti";s.textContent=pick(["🎉","⭐","⚽","✨"]);
+    s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.8+"s";$("run").appendChild(s);setTimeout(()=>s.remove(),3500)}
+  keepAwake(false);
+}
+
+$("startBtn").onclick=()=>{
+  beep(600,0.1);idx=0;paused=false;
+  $("setup").classList.add("hidden");$("run").classList.remove("hidden");
+  $("stopBtn").textContent="■ やめてもどる";$("pauseBtn").classList.remove("hidden");$("pauseBtn").textContent="⏸ 一時停止";
+  window.scrollTo(0,0);keepAwake(true);ready(3);
+};
+$("pauseBtn").onclick=()=>{
+  if(!paused){if(!resume)return;clearTimeout(timer);paused=true;$("pauseBtn").textContent="▶ つづける";$("hint").textContent="一時停止中";}
+  else{paused=false;$("pauseBtn").textContent="⏸ 一時停止";const f=resume;resume=null;f&&f();}
+};
+$("stopBtn").onclick=()=>{
+  clearTimeout(timer);resume=null;paused=false;
+  try{speechSynthesis.cancel()}catch(e){}
+  keepAwake(false);
+  $("run").classList.add("hidden");$("setup").classList.remove("hidden");
+};
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

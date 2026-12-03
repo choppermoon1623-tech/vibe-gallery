@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>楽しい各国語勉強</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:18px;color:#3b2f5c;background:linear-gradient(160deg,#ffe9f3,#e6f0ff 50%,#e9ffef);min-height:100vh}
+header{background:linear-gradient(90deg,#ff7eb6,#8f7bff);color:#fff;text-align:center;padding:14px 10px;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+header h1{margin:0;font-size:1.6rem;letter-spacing:.05em}
+header p{margin:4px 0 0;font-size:.9rem}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 12px rgba(120,90,200,.18);border:3px dashed #d7c8ff}
+h2{margin:0 0 10px;font-size:1.25rem}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+button{font-family:inherit;font-size:1rem;cursor:pointer;border:none;border-radius:16px;padding:12px 16px;touch-action:manipulation}
+.lang{background:#fff6c9;border:3px solid #ffcf3f;font-size:1.15rem;padding:14px 8px;line-height:1.5}
+.lang small{display:block;font-size:.8rem;color:#7a6a2a}
+.lang:active,.btn:active,.chip:active{transform:scale(.95)}
+.btn{background:#8f7bff;color:#fff;font-weight:bold;box-shadow:0 3px 0 #6753d6}
+.btn.pink{background:#ff7eb6;box-shadow:0 3px 0 #d6548d}
+.btn.green{background:#35c58a;box-shadow:0 3px 0 #1f9566}
+.btn.gray{background:#b9b3cf;box-shadow:0 3px 0 #8e88a8}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mission{background:#fff0f7;border-radius:14px;padding:10px 12px;font-size:1.3rem;font-weight:bold}
+.tag{display:inline-block;background:#ff7eb6;color:#fff;border-radius:999px;padding:2px 12px;font-size:.85rem;margin-bottom:6px}
+.zone{min-height:68px;border:3px dashed #8f7bff;border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;background:#f6f3ff;margin:12px 0;align-items:center}
+.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}
+.chip{background:#fff;border:3px solid #8f7bff;color:#3b2f5c;font-size:1.2rem;padding:8px 14px;border-radius:14px;box-shadow:0 3px 0 #c9bdff}
+.chip.used{opacity:.25;pointer-events:none}
+.chip.bad{background:#ffd6d6;border-color:#ff5c5c}
+.chip.good{background:#d6ffe8;border-color:#35c58a}
+.msg{margin-top:10px;padding:10px 12px;border-radius:14px;font-size:1.05rem;min-height:1.5em;line-height:1.6}
+.msg.ok{background:#d6ffe8}
+.msg.ng{background:#ffe3e3}
+.msg.info{background:#eef3ff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:12px;background:#e5dcff;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:linear-gradient(90deg,#ff7eb6,#ffcf3f);width:0;transition:width .3s}
+textarea{width:100%;font-family:inherit;font-size:1.1rem;padding:10px;border-radius:14px;border:3px solid #8f7bff;min-height:110px}
+.hide{display:none}
+.big{font-size:2.4rem;text-align:center}
+.best{font-size:.85rem;color:#7a6a2a}
+footer{max-width:760px;margin:0 auto;padding:0 14px 30px}
+footer .card{border-color:#ffcf3f;font-size:.95rem}
+footer h3{margin:0 0 6px;font-size:1.05rem}
+footer ul{margin:0;padding-left:1.2em;line-height:1.7}
+.pop{animation:pop .4s}
+header{position:relative;overflow:hidden}
+header::before{content:"✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧";position:absolute;left:0;right:0;top:4px;font-size:12px;opacity:.5;letter-spacing:12px;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.15}}
+.lang{position:relative;transition:transform .12s,box-shadow .12s}
+.lang:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 6px 0 #ffcf3f}
+.lang .stars{display:block;font-size:.95rem;letter-spacing:2px;margin-top:2px}
+.mission{position:relative;padding-right:70px}
+.mission .stamp{position:absolute;right:8px;top:50%;transform:translateY(-50%) rotate(-12deg);border:3px solid #ff5c8a;color:#ff5c8a;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:bold;opacity:0}
+.mission.clear .stamp{animation:stamp .5s forwards}
+@keyframes stamp{0%{opacity:0;transform:translateY(-50%) rotate(-12deg) scale(2.2)}100%{opacity:1;transform:translateY(-50%) rotate(-12deg) scale(1)}}
+.chip{transition:transform .1s}
+.chip:hover{transform:translateY(-2px)}
+.zone .chip{animation:pop .25s}
+.spark{position:fixed;pointer-events:none;font-size:26px;z-index:20;animation:fly 1.4s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(360deg);opacity:0}}
+.mark{background:#ffe066;border-bottom:3px solid #ff5c5c;border-radius:4px;padding:0 2px;cursor:help}
+.lt{margin-top:10px;background:#fff;border:3px solid #ffd2e6;border-radius:14px;padding:10px 12px;line-height:1.9;font-size:1.1rem;white-space:pre-wrap;word-break:break-word}
+.ltlist{margin:8px 0 0;padding-left:1.3em;font-size:.95rem;line-height:1.6}
+.ltlist small{color:#7a6a9a}
+.rep{display:inline-block;background:#d6ffe8;border:2px solid #35c58a;border-radius:10px;padding:0 8px;margin:0 2px;font-weight:bold}
+select{font-family:inherit;font-size:1rem;border:3px solid #8f7bff;border-radius:12px;padding:6px 10px;background:#fff;color:#3b2f5c}
+.mic{background:#ffb84d;box-shadow:0 3px 0 #d98c1f;color:#fff;font-weight:bold}
+.heard{margin-top:8px;font-size:1rem}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌏 楽しい各国語勉強 ✨</h1>
+  <p>ミッションをクリアして、ことばマスターをめざそう！</p>
+</header>
+<main>
+
+<!-- ホーム -->
+<section id="home">
+  <div class="card">
+    <h2>🎯 ミッションにちょうせん！</h2>
+    <p style="margin:0 0 10px">日本語の文を、単語をタップならべて作ろう。まちがえたところはおしえるよ！</p>
+    <div class="langs" id="langs"></div>
+  </div>
+  <div class="card">
+    <h2>📝 英文チェックルーム</h2>
+    <p style="margin:0 0 10px">自分で書いた英語の文を入れると、ミスをさがすよ。</p>
+    <button class="btn pink" id="toCheck">チェックしにいく</button>
+  </div>
+</section>
+
+<!-- ゲーム -->
+<section id="game" class="hide">
+  <div class="card">
+    <div class="top">
+      <button class="btn gray" id="backHome">← もどる</button>
+      <div id="gInfo" style="font-weight:bold"></div>
+      <div id="gScore" style="font-weight:bold">⭐ 0</div>
+    </div>
+    <div class="bar"><div id="gBar"></div></div>
+    <div class="tag" id="gTag">ミッション</div>
+    <div class="mission" id="gJpBox"><span id="gJp"></span><span class="stamp">CLEAR</span></div>
+    <div class="zone" id="zone"></div>
+    <div class="pool" id="pool"></div>
+    <div class="row">
+      <button class="btn" id="bSpeak">🔊 いまの文を聞く</button>
+      <button class="btn gray" id="bClear">↩ ぜんぶもどす</button>
+      <button class="btn green" id="bCheck">✅ チェック！</button>
+      <button class="btn pink hide" id="bShow">👀 答えを見る</button>
+      <button class="btn mic hide" id="bMic">🎤 言ってみる</button>
+      <button class="btn pink hide" id="bNext">つぎへ ▶</button>
+    </div>
+    <div class="msg info" id="gMsg">単語をタップして、正しい順番にならべてね。</div>
+    <div class="heard" id="heard"></div>
+  </div>
+</section>
+
+<!-- けっか -->
+<section id="result" class="hide">
+  <div class="card">
+    <div class="big pop" id="rIcon">🏆</div>
+    <h2 style="text-align:center" id="rTitle"></h2>
+    <p style="text-align:center;font-size:1.3rem" id="rScore"></p>
+    <p style="text-align:center" id="rBest"></p>
+    <div class="row" style="justify-content:center">
+      <button class="btn pink" id="rAgain">もう一回</button>
+      <button class="btn gray" id="rHome">ホームへ</button>
+    </div>
+  </div>
+</section>
+
+<!-- 英文チェック -->
+<section id="check" class="hide">
+  <div class="card">
+    <div class="top">
+      <button class="btn gray" id="cBack">← もどる</button>
+      <h2 style="margin:0">📝 英文チェックルーム</h2>
+    </div>
+    <p>文を書いてね（名前などは書かないでね）。　ことば：<select id="cLang"><option value="en-US">英語</option><option value="es">スペイン語</option><option value="fr">フランス語</option><option value="de-DE">ドイツ語</option></select></p>
+    <textarea id="cText" placeholder="例: i like apples"></textarea>
+    <div class="row">
+      <button class="btn green" id="cGo">🔍 ミスをさがす</button>
+      <button class="btn" id="cSpeak">🔊 読んでもらう</button>
+    </div>
+    <div class="msg info" id="cMsg">ここに結果が出るよ。</div>
+    <div id="ltBox"></div>
+    <p style="font-size:.8rem;color:#7a6a9a;margin:6px 0 0">🌐 くわしいチェックは、ネットの文法チェック「LanguageTool」に文を送って調べます（ネットにつながっているときだけ）。</p>
+    <div class="msg info" style="margin-top:12px">
+      💡 文を作るコツ：<br>
+      ①「だれが＋どうする＋なにを」の順にならべる<br>
+      ② 文のはじめは大文字、さいごは . か ?<br>
+      ③ he / she / it のときは、動詞に s をつける
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="card">
+    <h3>AIが考えて足したところ</h3>
+    <ul>
+      <li>注文書に入力・処理・出力が書かれていなかったので、単語をタップして文を作るミッション形式にしました（英語・中国語・韓国語・スペイン語・フランス語）。</li>
+      <li>「ミスを指摘」は、ミッションでは何番目の単語が違うかを教えます。英文チェックルームでは簡単なルールに加えて、ネットの文法チェック（LanguageTool）でくわしく探します（英語・スペイン語・フランス語・ドイツ語）。それでも、すべてのミスが見つかるわけではありません。</li>
+      <li>「話す」は、作った文を読み上げて聞けるほか、正解したあとに「言ってみる」で自分の声を聞き取り、どれくらい伝わったかを％で出します（ブラウザや端末によっては使えません）。</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const FC={en:"us",zh:"cn",ko:"kr",es:"es",fr:"fr"};
+function fimg(k,w){return '<img src="https://flagcdn.com/w'+(w||40)+'/'+FC[k]+'.png" alt="" style="height:1em;vertical-align:-.12em;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.3)">'}
+const LANGS={
+ en:{name:"英語",flag:"🇺🇸",tts:"en-US",join:" ",items:[
+  [["I","like","apples."],"わたしはりんごが好きです。","アイ ライク アポーズ","「わたしは＋好き＋りんご」の順。英語は『だれが＋どうする＋なにを』だよ。"],
+  [["She","plays","tennis","every","day."],"彼女は毎日テニスをします。","","she のときは動詞に s がつくよ（plays）。「毎日」は文のさいご。"],
+  [["Where","is","the","station?"],"駅はどこですか？","","「どこ」の Where が文のはじめに来るよ。"],
+  [["I","want","to","go","to","the","park."],"わたしは公園に行きたいです。","","「want to ＋ 動詞」で「～したい」になるよ。"],
+  [["He","is","my","best","friend."],"彼はわたしの親友です。","","「my best friend」は「わたしの・いちばんの・友だち」の順。"],
+  [["Can","you","help","me,","please?"],"手伝ってくれますか？","","「Can you ～?」で「～してくれますか？」とお願いできるよ。"],
+  [["We","are","studying","English","now."],"わたしたちは今、英語を勉強しています。","","「are ＋ ～ing」で「今～している」になるよ。"],
+  [["What","time","do","you","get","up?"],"あなたは何時に起きますか？","","「What time」のあとに do you ＋ 動詞 が続くよ。"],
+  [["I", "get", "up", "at", "six."], "わたしは6時に起きます。", "", "「get up」で「起きる」。時刻の前は at だよ。"],
+  [["Do", "you", "like", "music?"], "あなたは音楽が好きですか？", "", "たずねる文は Do で始めて、さいごに ? をつけるよ。"],
+  [["This", "is", "my", "school", "bag."], "これはわたしの通学かばんです。", "", "「This is ～」で「これは～です」。"],
+  [["My", "sister", "can", "swim", "fast."], "わたしの姉は速く泳げます。", "", "「can ＋ 動詞」で「～できる」。can のあとの動詞に s はつかないよ。"],
+  [["I", "went", "to", "Hokkaido", "last", "summer."], "わたしは去年の夏、北海道に行きました。", "", "go の過去形は went。「去年の夏」は文のさいごに置くよ。"],
+  [["It", "is", "sunny", "today."], "今日は晴れです。", "", "天気を言うときは It is ～ を使うよ。"],
+  [["How", "many", "cats", "do", "you", "have?"], "あなたはねこを何びき飼っていますか？", "", "「How many ＋ 名詞の複数形」で数をたずねるよ。"]
+ ]},
+ zh:{name:"中国語",flag:"🇨🇳",tts:"zh-CN",join:"",items:[
+  [["我","喜欢","苹果。"],"わたしはりんごが好きです。","Wǒ xǐhuan píngguǒ.","「わたし＋好き＋りんご」。英語と同じ順番だよ。"],
+  [["你","想","吃","什么？"],"あなたは何が食べたいですか？","Nǐ xiǎng chī shénme?","「什么（なに）」は、答えがくる場所に置くよ。"],
+  [["我","想","去","公园。"],"わたしは公園に行きたいです。","Wǒ xiǎng qù gōngyuán.","「想」は「～したい」。動詞の前に置くよ。"],
+  [["他","是","我","的","朋友。"],"彼はわたしの友だちです。","Tā shì wǒ de péngyou.","「我的」で「わたしの」。「的」は「の」だよ。"],
+  [["车站","在","哪里？"],"駅はどこですか？","Chēzhàn zài nǎlǐ?","「哪里（どこ）」は文のさいごに来るよ。"],
+  [["我","每天","学习","英语。"],"わたしは毎日英語を勉強します。","Wǒ měitiān xuéxí yīngyǔ.","「毎日」は動詞の前に置くよ。"],
+  [["我", "是", "中学生。"], "わたしは中学生です。", "Wǒ shì zhōngxuéshēng.", "「是」は「～です」。"],
+  [["今天", "很", "冷。"], "今日はとても寒いです。", "Jīntiān hěn lěng.", "「很」は「とても」。形容詞の前に置くよ。"],
+  [["这", "是", "我", "的", "书。"], "これはわたしの本です。", "Zhè shì wǒ de shū.", "「这」は「これ」。「我的」で「わたしの」。"],
+  [["你", "叫", "什么", "名字？"], "あなたの名前は何ですか？", "Nǐ jiào shénme míngzi?", "「叫」は「～という名前だ」。"],
+  [["我", "会", "说", "一点儿", "中文。"], "わたしは中国語を少し話せます。", "Wǒ huì shuō yìdiǎnr Zhōngwén.", "「会」は、練習して身につけて「できる」。"],
+  [["我们", "一起", "去", "吧。"], "いっしょに行きましょう。", "Wǒmen yìqǐ qù ba.", "文のさいごの「吧」で「～しよう」とさそうよ。"],
+  [["这个", "多少", "钱？"], "これはいくらですか？", "Zhège duōshao qián?", "「多少钱」で「いくら」。"],
+  [["我", "有", "一个", "妹妹。"], "わたしには妹が1人います。", "Wǒ yǒu yí ge mèimei.", "「有」は「いる・持っている」。"],
+  [["明天", "见！"], "また明日！", "Míngtiān jiàn!", "「见」は「会う」。「明天见」で「また明日」。"]
+ ]},
+ ko:{name:"韓国語",flag:"🇰🇷",tts:"ko-KR",join:" ",items:[
+  [["저는","사과를","좋아해요."],"わたしはりんごが好きです。","Jeoneun sagwareul joahaeyo.","韓国語は、動詞が文のさいごに来るよ。"],
+  [["저는","학교에","가요."],"わたしは学校に行きます。","Jeoneun hakgyoe gayo.","「에」は「～に」。行く場所のうしろにつくよ。"],
+  [["화장실이","어디예요?"],"トイレはどこですか？","Hwajangsiri eodiyeyo?","「어디（どこ）」のあとに「예요?」をつけるよ。"],
+  [["이것은","얼마예요?"],"これはいくらですか？","Igeoseun eolmayeyo?","「이것은（これは）」から始めて、「얼마（いくら）」をあとに。"],
+  [["저는","매일","영어를","공부해요."],"わたしは毎日英語を勉強します。","Jeoneun maeil yeongeoreul gongbuhaeyo.","「毎日」→「英語を」→「勉強する」の順。動詞は最後だよ。"],
+  [["친구와","같이","밥을","먹어요."],"友だちといっしょにごはんを食べます。","Chinguwa gachi bapeul meogeoyo.","「와」は「～と」。動詞「食べる」は最後。"],
+  [["만나서", "반가워요."], "会えてうれしいです。", "Mannaseo bangawoyo.", "はじめて会ったときのあいさつだよ。"],
+  [["저는", "중학생이에요."], "わたしは中学生です。", "Jeoneun junghaksaengieyo.", "「이에요」は「～です」。"],
+  [["오늘은", "날씨가", "좋아요."], "今日は天気がいいです。", "Oneureun nalssiga joayo.", "「가」は「～が」。「좋아요」は「いいです」。"],
+  [["이름이", "뭐예요?"], "名前は何ですか？", "Ireumi mwoyeyo?", "「뭐」は「何」。"],
+  [["저는", "음악을", "좋아해요."], "わたしは音楽が好きです。", "Jeoneun eumageul joahaeyo.", "好きなものには「을/를」（～を）をつけるよ。"],
+  [["내일", "같이", "영화를", "봐요."], "明日いっしょに映画を見ましょう。", "Naeil gachi yeonghwareul bwayo.", "「봐요」は「見ます・見ましょう」。動詞は最後。"],
+  [["한국어를", "조금", "할", "수", "있어요."], "韓国語を少し話せます。", "Hangugeoreul jogeum hal su isseoyo.", "「할 수 있어요」で「できます」。"],
+  [["버스", "정류장이", "어디예요?"], "バス停はどこですか？", "Beoseu jeongnyujangi eodiyeyo?", "「버스 정류장」で「バス停」。"],
+  [["물", "주세요."], "お水をください。", "Mul juseyo.", "「주세요」は「ください」。ほしいもののあとにつけるよ。"]
+ ]},
+ es:{name:"スペイン語",flag:"🇪🇸",tts:"es-ES",join:" ",items:[
+  [["Me","gusta","la","manzana."],"わたしはりんごが好きです。","","「Me gusta ～」で「～が好き」。"],
+  [["¿Dónde","está","la","estación?"],"駅はどこですか？","","「¿Dónde está ～?」で「～はどこ？」。"],
+  [["Yo","quiero","ir","al","parque."],"わたしは公園に行きたいです。","","「quiero ＋ ir」で「行きたい」。"],
+  [["Ella","es","mi","amiga."],"彼女はわたしの友だちです。","","「Ella」は「彼女」、「es」は「～です」。"],
+  [["Hablo","un","poco","de","español."],"少しスペイン語を話します。","","「un poco de ～」で「少しの～」。"],
+  [["Estudio","inglés","todos","los","días."],"わたしは毎日英語を勉強します。","","「todos los días」は「毎日」。文のさいごに置くよ。"],
+  [["Hola,", "me", "llamo", "Ken."], "こんにちは、わたしの名前はケンです。", "", "「Me llamo ～」で「わたしの名前は～です」。"],
+  [["¿Cómo", "estás?"], "元気？", "", "友だちに「元気？」とたずねる言い方だよ。"],
+  [["Tengo", "catorce", "años."], "わたしは14歳です。", "", "年れいは「tener（持つ）」を使って「14年を持っている」と言うよ。"],
+  [["Hoy", "hace", "mucho", "calor."], "今日はとても暑いです。", "", "天気の「暑い」は hace calor。"],
+  [["Mi", "padre", "es", "profesor."], "わたしの父は先生です。", "", "職業を言うとき、un はつけないよ。"],
+  [["¿Qué", "hora", "es?"], "何時ですか？", "", "「¿Qué hora es?」で時刻をたずねるよ。"],
+  [["Me", "gusta", "jugar", "al", "fútbol."], "わたしはサッカーをするのが好きです。", "", "「jugar al ～」で「（スポーツ）をする」。"],
+  [["Vivo", "en", "Japón."], "わたしは日本に住んでいます。", "", "「vivo」は「わたしは住んでいる」。主語の yo はよく省くよ。"],
+  [["¿Cuánto", "cuesta", "esto?"], "これはいくらですか？", "", "「¿Cuánto cuesta ～?」で値段をたずねるよ。"]
+ ]},
+ fr:{name:"フランス語",flag:"🇫🇷",tts:"fr-FR",join:" ",items:[
+  [["J'aime","les","pommes."],"わたしはりんごが好きです。","","「J'aime ～」で「わたしは～が好き」。"],
+  [["Où","est","la","gare","?"],"駅はどこですか？","","「Où（どこ）」が文のはじめに来るよ。"],
+  [["Je","voudrais","aller","au","parc."],"わたしは公園に行きたいです。","","「Je voudrais ～」はていねいな「～したい」。"],
+  [["Elle","est","ma","meilleure","amie."],"彼女はわたしの親友です。","","「ma meilleure amie」は「わたしの・いちばんの・友だち」。"],
+  [["Je","parle","un","peu","français."],"少しフランス語を話します。","","「un peu」は「少し」。"],
+  [["J'étudie","l'anglais","tous","les","jours."],"わたしは毎日英語を勉強します。","","「tous les jours」は「毎日」。文のさいごに置くよ。"],
+  [["Bonjour,", "je", "m'appelle", "Ken."], "こんにちは、わたしの名前はケンです。", "", "「Je m'appelle ～」で「わたしの名前は～です」。"],
+  [["J'ai", "quatorze", "ans."], "わたしは14歳です。", "", "年れいは「avoir（持つ）」を使って言うよ。"],
+  [["Il", "fait", "beau", "aujourd'hui."], "今日はいい天気です。", "", "天気は「Il fait ～」で言うよ。"],
+  [["Comment", "ça", "va", "?"], "元気？", "", "「Comment ça va ?」で「元気？」。"],
+  [["Mon", "père", "est", "professeur."], "わたしの父は先生です。", "", "職業を言うとき、un はつけないよ。"],
+  [["Quelle", "heure", "est-il", "?"], "何時ですか？", "", "「Quelle heure est-il ?」で時刻をたずねるよ。"],
+  [["J'habite", "au", "Japon."], "わたしは日本に住んでいます。", "", "Japon は男性名詞なので「au」を使うよ。"],
+  [["Je", "joue", "au", "football."], "わたしはサッカーをします。", "", "「jouer au ～」で「（スポーツ）をする」。"],
+  [["C'est", "combien", "?"], "いくらですか？", "", "買い物で値段をたずねるときの言い方だよ。"]
+ ]}
+};
+
+/* ---- 保存 ---- */
+function loadBest(){try{return JSON.parse(localStorage.getItem("vibe-x4-kakukoku_best")||"{}")}catch(e){return {}}}
+function saveBest(k,v){try{const b=loadBest();b[k]=v;localStorage.setItem("vibe-x4-kakukoku_best",JSON.stringify(b))}catch(e){}}
+function burst(el,list){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement("span");s.className="spark";s.textContent=list[i%list.length];
+  s.style.left=(r.left+r.width/2)+"px";s.style.top=(r.top+r.height/2)+"px";const a=Math.random()*Math.PI*2,d=80+Math.random()*120;
+  s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1500);}}
+function escH(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---- 音 ---- */
+let ac=null;
+function tone(seq){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    let t=ac.currentTime;
+    seq.forEach(([f,d,type])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||"sine";o.frequency.value=f;
+      g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);t+=d;
+    });
+  }catch(e){}
+}
+const sOk=()=>tone([[660,.1],[880,.1],[1320,.2]]);
+const sNg=()=>tone([[300,.15,"square"],[220,.25,"square"]]);
+const sTap=()=>tone([[700,.04]]);
+function speak(text,lang){
+  try{
+    if(!window.speechSynthesis||!text){return false}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=.85;
+    speechSynthesis.speak(u);return true;
+  }catch(e){return false}
+}
+
+/* ---- 画面切りかえ ---- */
+function show(id){["home","game","result","check"].forEach(x=>$(x).classList.toggle("hide",x!==id));window.scrollTo(0,0)}
+
+/* ---- ホーム ---- */
+function buildHome(){
+  const best=loadBest();
+  $("langs").innerHTML="";
+  Object.keys(LANGS).forEach(k=>{
+    const L=LANGS[k];
+    const b=document.createElement("button");
+    b.className="lang";
+    const mx=5*3,st=best[k]==null?0:best[k]>=mx*.9?3:best[k]>=mx*.6?2:1;
+    b.innerHTML=fimg(k,80).replace("height:1em","height:1.6em;display:block;margin:0 auto 4px")+L.name+"<small>ベスト："+(best[k]!=null?best[k]+"点":"まだ")+"</small><span class=\"stars\">"+"⭐".repeat(st)+"☆".repeat(3-st)+"</span>";
+    b.onclick=()=>startGame(k);
+    $("langs").appendChild(b);
+  });
+}
+
+/* ---- ゲーム ---- */
+let G=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startGame(k){
+  const L=LANGS[k];
+  G={key:k,L:L,list:shuffle(L.items).slice(0,5),idx:0,score:0,miss:0,picked:[],chips:[],done:false};
+  show("game");loadQ();
+}
+function loadQ(){
+  const it=G.list[G.idx];
+  G.miss=0;G.picked=[];G.done=false;
+  let ids=it[0].map((w,i)=>i);
+  let sh=shuffle(ids);
+  if(it[0].length>1){let n=0;while(sh.every((v,i)=>v===i)&&n<20){sh=shuffle(ids);n++}}
+  G.chips=sh;
+  $("gInfo").textContent="ミッション "+(G.idx+1)+" / "+G.list.length;
+  $("gBar").style.width=(G.idx/G.list.length*100)+"%";
+  $("gScore").textContent="⭐ "+G.score;
+  $("gTag").innerHTML=fimg(G.key)+" "+G.L.name+"で言おう！";
+  $("gJp").textContent=it[1];$("gJpBox").classList.remove("clear");$("heard").textContent="";$("bMic").classList.add("hide");
+  setMsg("単語をタップして、正しい順番にならべてね。","info");
+  ["bCheck","bClear","bSpeak"].forEach(x=>$(x).classList.remove("hide"));
+  $("bShow").classList.add("hide");$("bNext").classList.add("hide");
+  render([]);
+}
+function setMsg(t,c){const m=$("gMsg");m.textContent=t;m.className="msg "+c}
+function render(bad){
+  const it=G.list[G.idx];
+  const zone=$("zone"),pool=$("pool");
+  zone.innerHTML="";pool.innerHTML="";
+  G.picked.forEach((id,pos)=>{
+    const b=document.createElement("button");
+    b.className="chip"+(bad.includes(pos)?" bad":"")+(G.done?" good":"");
+    b.textContent=it[0][id];
+    b.onclick=()=>{if(G.done)return;G.picked.splice(pos,1);sTap();render([])};
+    zone.appendChild(b);
+  });
+  if(!G.picked.length){zone.innerHTML='<span style="color:#9a8fc0">ここに文ができるよ</span>'}
+  G.chips.forEach(id=>{
+    const b=document.createElement("button");
+    b.className="chip"+(G.picked.includes(id)?" used":"");
+    b.textContent=it[0][id];
+    b.onclick=()=>{if(G.done)return;G.picked.push(id);sTap();render([])};
+    pool.appendChild(b);
+  });
+}
+function curSentence(ids){const it=G.list[G.idx];return ids.map(i=>it[0][i]).join(G.L.join)}
+function checkAns(){
+  if(G.done)return;
+  const it=G.list[G.idx],ans=it[0];
+  if(G.picked.length<ans.length){setMsg("あと "+(ans.length-G.picked.length)+" こ、単語がたりないよ！","ng");sNg();return}
+  const bad=[];
+  G.picked.forEach((id,pos)=>{if(ans[id]!==ans[pos])bad.push(pos)});
+  if(!bad.length){
+    G.done=true;
+    const pt=G.miss===0?3:G.miss===1?2:1;
+    G.score+=pt;
+    $("gScore").textContent="⭐ "+G.score;
+    let t="🎉 せいかい！ +"+pt+"点\n"+curSentence(G.picked);
+    if(it[2])t+="\nよみ方："+it[2];
+    t+="\n🔊を押して、声に出してまねしてみよう！";
+    setMsg(t,"ok");$("gMsg").style.whiteSpace="pre-line";
+    sOk();render([]);
+    $("gJpBox").classList.add("clear");burst($("gJpBox"),["⭐","✨","🎉","💖"]);
+    if(SR)$("bMic").classList.remove("hide");
+    $("bCheck").classList.add("hide");$("bClear").classList.add("hide");$("bShow").classList.add("hide");
+    $("bNext").classList.remove("hide");
+    $("bNext").textContent=G.idx===G.list.length-1?"けっかを見る ▶":"つぎへ ▶";
+    return;
+  }
+  G.miss++;sNg();
+  const first=bad[0];
+  let t="おしい！ "+(first+1)+"番目の「"+ans[G.picked[first]]+"」の場所がちがうみたい。赤い単語を見直してね。";
+  if(G.miss>=2)t+="\n💡ヒント："+it[3];
+  if(G.miss>=3){$("bShow").classList.remove("hide")}
+  setMsg(t,"ng");$("gMsg").style.whiteSpace="pre-line";
+  render(bad);
+}
+function showAnswer(){
+  const it=G.list[G.idx];
+  G.done=true;
+  G.picked=it[0].map((w,i)=>i);
+  let t="答えはこれだよ：\n"+it[0].join(G.L.join);
+  if(it[2])t+="\nよみ方："+it[2];
+  t+="\n💡"+it[3];
+  setMsg(t,"info");$("gMsg").style.whiteSpace="pre-line";
+  render([]);
+  $("bCheck").classList.add("hide");$("bClear").classList.add("hide");$("bShow").classList.add("hide");
+  $("bNext").classList.remove("hide");
+  $("bNext").textContent=G.idx===G.list.length-1?"けっかを見る ▶":"つぎへ ▶";
+}
+function nextQ(){
+  if(G.idx>=G.list.length-1){finish();return}
+  G.idx++;loadQ();
+}
+function finish(){
+  const max=G.list.length*3;
+  const best=loadBest();
+  const prev=best[G.key];
+  let newBest=false;
+  if(prev==null||G.score>prev){saveBest(G.key,G.score);newBest=true}
+  const r=G.score/max;
+  $("rIcon").textContent=r>=.9?"🏆":r>=.6?"🥳":"💪";
+  $("rTitle").innerHTML=fimg(G.key)+" "+G.L.name+"ミッション "+(r>=.9?"かんぺき！":r>=.6?"クリア！":"がんばった！");
+  $("rScore").textContent="⭐ "+G.score+" / "+max+" 点";
+  $("rBest").textContent=newBest?"🎊 ベスト記録を更新したよ！":"ベスト記録："+prev+"点";
+  sOk();
+  show("result");
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function norm(t){return t.toLowerCase().normalize("NFKC").replace(/[.,!?¿¡。、？！'’\s]/g,"")}
+function similar(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}
+  return 1-m[a.length][b.length]/Math.max(a.length,b.length)}
+$("bMic").onclick=()=>{
+  if(!SR){$("heard").textContent="この端末では声の聞き取りが使えないみたい。";return}
+  const it=G.list[G.idx],target=it[0].join(G.L.join);
+  try{const r=new SR();r.lang=G.L.tts;r.interimResults=false;r.maxAlternatives=3;
+    $("heard").textContent="🎤 聞いています…「"+target+"」と言ってみよう";
+    r.onresult=e=>{let best=0,txt="";for(const alt of e.results[0]){const sc=similar(alt.transcript,target);if(sc>best){best=sc;txt=alt.transcript}}
+      const p=Math.round(best*100);
+      $("heard").innerHTML="聞こえた文：<b>"+escH(txt)+"</b><br>"+(p>=85?"🎉 ばっちり伝わった！（"+p+"%）":p>=60?"👍 だいたい伝わったよ（"+p+"%）。もう一回いってみよう":"🤔 もう少し！お手本を🔊で聞いてから、もう一回（"+p+"%）");
+      if(p>=85){sOk();burst($("bMic"),["🎤","⭐","✨"])}};
+    r.onerror=e=>{$("heard").textContent=e.error==="not-allowed"?"マイクが使えないよ（ブラウザでマイクを許可してね）":"うまく聞き取れなかったよ。もう一回！"};
+    r.start();}catch(e){$("heard").textContent="声の聞き取りを始められませんでした。"}
+};
+$("bCheck").onclick=checkAns;
+$("bClear").onclick=()=>{if(G.done)return;G.picked=[];render([])};
+$("bNext").onclick=nextQ;
+$("bShow").onclick=showAnswer;
+$("bSpeak").onclick=()=>{
+  const s=G.picked.length?curSentence(G.picked):"";
+  if(!s){setMsg("先に単語をならべてね。","info");return}
+  if(!speak(s,G.L.tts))setMsg("この端末では読み上げが使えないみたい。","info");
+};
+$("backHome").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}buildHome();show("home")};
+$("rAgain").onclick=()=>startGame(G.key);
+$("rHome").onclick=()=>{buildHome();show("home")};
+
+/* ---- 英文チェック ---- */
+$("toCheck").onclick=()=>show("check");
+$("cBack").onclick=()=>show("home");
+function checkEnglish(t){
+  const out=[];
+  const s=t.trim();
+  if(!s)return null;
+  if(/^[a-z]/.test(s))out.push("文のはじめは大文字にしよう。（例：「"+s.charAt(0).toUpperCase()+s.slice(1,10)+"…」）");
+  if(!/[.!?]["')]*$/.test(s))out.push("文のさいごに「.」か「?」か「!」をつけよう。");
+  if(/(^|[\s(])i(?=[\s',.!?]|$)/.test(s))out.push("「i」は、いつも大文字の「I」にするよ。");
+  if(/\bI\s+(is|are)\b/.test(s))out.push("「I」のあとは「am」を使うよ。（I am ～）");
+  if(/\b(he|she|it)\s+(are|am)\b/i.test(s))out.push("he / she / it のあとは「is」を使うよ。");
+  if(/\b(you|we|they)\s+(is|am)\b/i.test(s))out.push("you / we / they のあとは「are」を使うよ。");
+  const m=s.match(/\b(he|she|it)\s+(like|play|want|have|go|live|love|need|speak|study|eat|watch|make|know|think|do)\b/i);
+  if(m)out.push("「"+m[1]+" "+m[2]+"」：he / she / it のときは動詞に s をつけるよ。（likes, plays, has, goes, studies など）");
+  if(/\b(he|she|it)\s+don'?t\b/i.test(s))out.push("he / she / it のときは「doesn't」を使うよ。");
+  if(/\b(I|you|we|they)\s+doesn'?t\b/i.test(s))out.push("I / you / we / they のときは「don't」を使うよ。");
+  if(/\bam\s+agree\b/i.test(s))out.push("「agree」は「am」をつけずに「I agree」と言うよ。");
+  const ex=/\ba\s+([aeiou]\w*)/ig;let a;
+  while((a=ex.exec(s))){
+    const w=a[1].toLowerCase();
+    if(/^(uni|use|usu|one|eu)/.test(w))continue;
+    out.push("「a "+a[1]+"」は「an "+a[1]+"」にするよ。（母音の音の前は an）");
+  }
+  const ex2=/\ban\s+([^aeiou\s]\w*)/ig;
+  while((a=ex2.exec(s))){
+    const w=a[1].toLowerCase();
+    if(/^(hour|honest|honor|honour)/.test(w))continue;
+    out.push("「an "+a[1]+"」は「a "+a[1]+"」にするよ。");
+  }
+  const ap=s.match(/\b(dont|doesnt|cant|isnt|wont|didnt|im|youre|thats)\b/i);
+  if(ap)out.push("「"+ap[1]+"」には「'」（アポストロフィ）が必要だよ。（例：don't, I'm）");
+  if(/ {2,}/.test(s))out.push("スペースが2つ続いているところがあるよ。");
+  return out;
+}
+function ltCheck(text,lang){
+  const box=$("ltBox");box.innerHTML='<div class="lt">🌐 LanguageTool でくわしく調べています…</div>';
+  const body=new URLSearchParams({text:text,language:lang,motherTongue:"ja"});
+  fetch("https://api.languagetool.org/v2/check",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).then(r=>r.json()).then(j=>{
+    const ms=(j.matches||[]).filter(m=>!/WHITESPACE|UPPERCASE_SENTENCE_START/.test(m.rule&&m.rule.id||""));
+    if(!ms.length){box.innerHTML='<div class="lt">🌐 LanguageTool：とくにミスは見つかりませんでした 🎉</div>';return}
+    let h="",pos=0;ms.forEach((m,i)=>{h+=escH(text.slice(pos,m.offset))+'<span class="mark" title="'+escH(m.message)+'">'+escH(text.substr(m.offset,m.length))+'<sup>'+(i+1)+'</sup></span>';pos=m.offset+m.length});
+    h+=escH(text.slice(pos));
+    const li=ms.map((m,i)=>'<li>'+(i+1)+'. 「'+escH(text.substr(m.offset,m.length))+'」→ '+(m.replacements.length?m.replacements.slice(0,3).map(r=>'<span class="rep">'+escH(r.value)+'</span>').join(" または "):"見直してみよう")+'<br><small>'+escH(m.message)+'</small></li>').join("");
+    box.innerHTML='<div class="lt">🌐 LanguageTool が見つけたところ（黄色）：\n'+h+'</div><ol class="ltlist" style="list-style:none;padding-left:0">'+li+'</ol>';
+  }).catch(()=>{box.innerHTML='<div class="lt">🌐 LanguageTool につながりませんでした（ネットを確かめてね）。上のかんたんチェックだけ表示しています。</div>'});
+}
+$("cGo").onclick=()=>{
+  const lang=$("cLang").value,tx=$("cText").value.trim();
+  if(tx)ltCheck(tx,lang);else $("ltBox").innerHTML="";
+  if(lang!=="en-US"){const m=$("cMsg");m.className="msg info";m.textContent=tx?"英語いがいは、下の LanguageTool のチェックだけ出るよ。":"先に文を書いてね。";return}
+  const r=checkEnglish($("cText").value);
+  const m=$("cMsg");
+  m.style.whiteSpace="pre-line";
+  if(r===null){m.className="msg info";m.textContent="先に英語の文を書いてね。";return}
+  if(!r.length){m.className="msg ok";m.textContent="🎉 ミスは見つからなかったよ！（ぜんぶのミスを見つけられるわけではないので、読み返してみよう）";sOk();return}
+  m.className="msg ng";
+  m.textContent="見つけたミス："+r.length+"こ\n"+r.map((x,i)=>(i+1)+". "+x).join("\n");
+  sNg();
+};
+$("cSpeak").onclick=()=>{
+  const t=$("cText").value.trim();
+  if(!t)return;
+  if(!speak(t,$("cLang").value)){$("cMsg").className="msg info";$("cMsg").textContent="この端末では読み上げが使えないみたい。"}
+};
+
+buildHome();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

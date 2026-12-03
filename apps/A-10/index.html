@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スケジュールカウントダウン</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#eef3fb;--ink:#1d2740;--sub:#66728a;--blue:#2f6fdb;--red:#e0413a;--yel:#f0a400;--grn:#2e9e5b;--card:#fff}
+  body{margin:0;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5}
+  header{background:linear-gradient(135deg,#2f6fdb,#5b4bd6);color:#fff;padding:18px 16px 70px;text-align:center}
+  header h1{margin:0;font-size:1.45rem;letter-spacing:.04em}
+  header .today{opacity:.85;font-size:.95rem;margin-top:2px}
+  main{max-width:780px;margin:-56px auto 0;padding:0 14px 20px}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(30,50,100,.1)}
+  .hero{display:flex;align-items:center;gap:18px}
+  .hero .ring{flex:none;width:130px;height:130px;position:relative}
+  .hero svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .hero .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .hero .num b{font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+  .hero .num span{font-size:.8rem;color:var(--sub)}
+  .hero .ht{font-size:.85rem;color:var(--sub);margin:0}
+  .hero .hn{font-size:1.4rem;font-weight:800;margin:2px 0 4px;word-break:break-all}
+  .hero .clock{font-variant-numeric:tabular-nums;font-weight:700;color:var(--blue)}
+  .hero .school{font-size:.9rem;color:var(--sub)}
+  .hero.none{justify-content:center;color:var(--sub);min-height:100px}
+  h2{margin:0 0 10px;font-size:1.1rem}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .form .full{grid-column:1/-1}
+  label{display:block;font-weight:700;font-size:.9rem;margin:0 0 3px;color:var(--sub)}
+  input,select{width:100%;font:inherit;font-size:1.05rem;padding:10px 12px;border:2px solid #d3dcec;border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--blue)}
+  .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .quick button{font:inherit;font-size:.85rem;border:1px solid #c9d5ea;background:#f5f8fe;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+  .kinds{display:flex;gap:6px;flex-wrap:wrap}
+  .kinds label{margin:0;font-weight:600;color:var(--ink);border:2px solid #d3dcec;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.95rem}
+  .kinds input{display:none}
+  .kinds input:checked+span{color:var(--blue)}
+  .kinds label:has(input:checked){border-color:var(--blue);background:#eaf1fe}
+  .btn{font:inherit;font-weight:700;font-size:1.05rem;padding:12px 16px;border:none;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer;min-height:48px}
+  .add{width:100%;margin-top:12px}
+  .msg{color:var(--red);font-weight:700;min-height:1.3em;font-size:.95rem}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .chip{font:inherit;font-size:.9rem;border:2px solid #d3dcec;border-radius:999px;padding:4px 12px;background:#fff;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .bar .sp{flex:1}
+  .item{display:flex;align-items:center;gap:12px;border-left:8px solid var(--grn);background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 8px rgba(30,50,100,.08);animation:in .3s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+  .item.red{border-color:var(--red);background:#fff3f2}
+  .item.yellow{border-color:var(--yel);background:#fffaeb}
+  .item.over{border-color:#999;background:#eee}
+  .item.fin{opacity:.5}
+  .item.fin .t{text-decoration:line-through}
+  .days{min-width:84px;text-align:center}
+  .days b{display:block;font-size:2rem;line-height:1.05;font-variant-numeric:tabular-nums}
+  .days span{font-size:.8rem;color:var(--sub)}
+  .red .days b{color:var(--red)}.yellow .days b{color:#c27c00}.green .days b{color:var(--grn)}
+  .info{flex:1;min-width:0;word-break:break-all}
+  .info .t{font-weight:800}
+  .info .d{font-size:.85rem;color:var(--sub)}
+  .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:8px;padding:0 8px;margin-right:6px;color:#fff}
+  .tag.テスト{background:#e0413a}.tag.提出物{background:#2f6fdb}.tag.行事{background:#2e9e5b}.tag.その他{background:#7a6fd0}
+  .hol{color:#d0453d;font-weight:700}
+  .btns{display:flex;flex-direction:column;gap:6px}
+  .btns button{font:inherit;font-size:.85rem;font-weight:700;border:none;border-radius:10px;padding:7px 10px;cursor:pointer;color:#fff}
+  .btns .done{background:var(--grn)}.btns .del{background:#a3acbd}
+  .empty{text-align:center;color:var(--sub);padding:18px}
+  .top{background:#fff4d1;border:2px solid var(--yel);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:700}
+  .net{font-size:.8rem;color:var(--sub);text-align:right;margin:-4px 4px 10px}
+  footer{background:#fff;border-radius:18px;padding:14px 16px;font-size:.92rem;margin-bottom:30px}
+  footer h3{margin:0 0 6px;font-size:1rem}
+  footer ul{margin:0;padding-left:20px}
+  @media(max-width:520px){.hero .ring{width:104px;height:104px}.hero .num b{font-size:2.1rem}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>⏳ スケジュールカウントダウン</h1>
+  <div class="today" id="today"></div>
+</header>
+<main>
+  <div class="card hero none" id="hero">予定を入れると、いちばん近い予定がここに大きく出ます</div>
+  <div id="alert"></div>
+
+  <div class="card">
+    <h2>✏️ 予定を入れる</h2>
+    <div class="form">
+      <div class="full">
+        <label for="title">なまえ（れい：数学のテスト）</label>
+        <input id="title" type="text" maxlength="30" placeholder="予定の内容">
+      </div>
+      <div class="full">
+        <label for="date">期限の日</label>
+        <input id="date" type="date">
+        <div class="quick">
+          <button data-d="1">明日</button><button data-d="3">3日後</button><button data-d="7">1週間後</button><button data-d="14">2週間後</button><button data-d="30">1か月後</button>
+        </div>
+      </div>
+      <div class="full">
+        <label>しゅるい</label>
+        <div class="kinds" id="kinds">
+          <label><input type="radio" name="kind" value="テスト" checked><span>📝 テスト</span></label>
+          <label><input type="radio" name="kind" value="提出物"><span>📮 提出物</span></label>
+          <label><input type="radio" name="kind" value="行事"><span>🎉 行事</span></label>
+          <label><input type="radio" name="kind" value="その他"><span>📌 その他</span></label>
+        </div>
+      </div>
+    </div>
+    <div class="msg" id="msg"></div>
+    <button class="btn add" id="addBtn">追加する</button>
+  </div>
+
+  <div class="card">
+    <h2>📋 のこり日数</h2>
+    <div class="bar" id="filters">
+      <button class="chip on" data-f="all">ぜんぶ</button>
+      <button class="chip" data-f="テスト">テスト</button>
+      <button class="chip" data-f="提出物">提出物</button>
+      <button class="chip" data-f="行事">行事</button>
+      <button class="chip" data-f="その他">その他</button>
+      <span class="sp"></span>
+      <label style="margin:0;font-weight:600;color:var(--ink)"><input type="checkbox" id="showFin" style="width:auto"> 終わったものも見る</label>
+    </div>
+    <div id="list"></div>
+  </div>
+  <p class="net" id="net">祝日データを読みこみ中…</p>
+
+  <footer>
+    <h3>AIが考えて足したところ</h3>
+    <ul>
+      <li>見た目や使い方が未記入だったため、「名前・日付・しゅるい」を入れて、のこり日数を色（赤＝3日以内、黄＝7日以内）で見せる形にしました。</li>
+      <li>期限が近い順に並べ、「終わった」ボタンと「消す」ボタンを付けました。</li>
+      <li>データはこの端末のlocalStorageに保存します（使えない環境では保存されません）。</li>
+    </ul>
+  </footer>
+</main>
+
+<script>
+const KEY="vibe-A10-schedule-countdown-v1";
+const $=id=>document.getElementById(id);
+let items=[],filter="all",holidays={};
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
+if(!Array.isArray(items))items=[];
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function todayStart(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function parse(s){const p=s.split("-").map(Number);return new Date(p[0],p[1]-1,p[2])}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function diffDays(s){return Math.round((parse(s)-todayStart())/86400000)}
+const WD="日月火水木金土";
+function jp(s){const d=parse(s);return (d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// 土日・祝日をのぞいた「学校のある日」の数（今日は数えない、期限の日は数えない）
+function schoolDays(s){
+  let n=0;const end=parse(s);const d=todayStart();d.setDate(d.getDate()+1);
+  while(d<end){const w=d.getDay();if(w!==0&&w!==6&&!holidays[ymd(d)])n++;d.setDate(d.getDate()+1)}
+  return n;
+}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator(),g=c.createGain();
+    o.frequency.value=880;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);
+    o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.25);}catch(e){}
+}
+
+function renderHero(){
+  const h=$("hero");
+  const next=items.filter(it=>!it.fin&&diffDays(it.date)>=0).sort((a,b)=>a.date<b.date?-1:1)[0];
+  if(!next){h.className="card hero none";h.innerHTML="予定を入れると、いちばん近い予定がここに大きく出ます";return}
+  const n=diffDays(next.date);
+  const ms=parse(next.date)-new Date();
+  const hh=Math.max(0,Math.floor(ms/3600000)),mm=Math.max(0,Math.floor(ms%3600000/60000)),ss=Math.max(0,Math.floor(ms%60000/1000));
+  const p=Math.max(0.04,Math.min(1,1-n/30));
+  const col=n<=3?"#e0413a":n<=7?"#f0a400":"#2e9e5b";
+  const C=2*Math.PI*52;
+  const sd=schoolDays(next.date);
+  const hol=holidays[next.date]?`<span class="hol">（${esc(holidays[next.date])}）</span>`:"";
+  h.className="card hero";
+  h.innerHTML=`<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e6ecf6" stroke-width="12"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg>
+    <div class="num"><b style="color:${col}">${n===0?"今日":n}</b><span>${n===0?"が期限！":"日あと"}</span></div></div>
+    <div><p class="ht">いちばん近い予定</p><div class="hn">${esc(next.title)}</div>
+    <div class="school">${jp(next.date)}${hol}</div>
+    <div class="clock">⏱ のこり ${hh}時間 ${String(mm).padStart(2,"0")}分 ${String(ss).padStart(2,"0")}秒</div>
+    ${n>0?`<div class="school">🏫 学校のある日はあと <b>${sd}</b> 日（土日・祝日をのぞく）</div>`:""}</div>`;
+}
+
+function render(){
+  const showFin=$("showFin").checked;
+  const sorted=items.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  let html="",near=[];
+  sorted.forEach(it=>{
+    if(filter!=="all"&&it.kind!==filter)return;
+    if(it.fin&&!showFin)return;
+    const n=diffDays(it.date);
+    let cls="green",big,small;
+    if(n<0){cls="over";big=Math.abs(n);small="日すぎた"}
+    else if(n===0){cls="red";big="今日";small="が期限！"}
+    else{big=n;small="日あと";if(n<=3)cls="red";else if(n<=7)cls="yellow"}
+    if(it.fin)cls+=" fin";
+    if(!it.fin&&n>=0&&n<=3)near.push(it.title+"（"+(n===0?"今日":"あと"+n+"日")+"）");
+    const hol=holidays[it.date]?` <span class="hol">${esc(holidays[it.date])}</span>`:"";
+    html+=`<div class="item ${cls}">
+      <div class="days"><b>${big}</b><span>${small}</span></div>
+      <div class="info"><div class="t">${esc(it.title)}</div>
+      <div class="d"><span class="tag ${esc(it.kind)}">${esc(it.kind)}</span>${jp(it.date)}${hol}${it.fin?"（終わった）":""}</div></div>
+      <div class="btns">
+        <button class="done" data-a="fin" data-id="${it.id}">${it.fin?"もどす":"終わった"}</button>
+        <button class="del" data-a="del" data-id="${it.id}">消す</button>
+      </div></div>`;
+  });
+  $("list").innerHTML=html||'<div class="empty">予定がありません。上から追加しよう。</div>';
+  $("alert").innerHTML=near.length?'<div class="top">⚠ もうすぐ期限：<br>'+near.map(esc).join("<br>")+'</div>':"";
+  renderHero();
+}
+
+$("addBtn").onclick=function(){
+  const t=$("title").value.trim(),d=$("date").value;
+  const k=document.querySelector('input[name=kind]:checked').value;
+  const m=$("msg");
+  if(!t){m.textContent="なまえを入れてください。";return}
+  if(!d){m.textContent="期限の日を選んでください。";return}
+  m.textContent="";
+  items.push({id:Date.now()+Math.random(),title:t,date:d,kind:k,fin:false});
+  save();beep();$("title").value="";render();
+};
+document.querySelector(".quick").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const d=todayStart();d.setDate(d.getDate()+Number(b.dataset.d));$("date").value=ymd(d);
+};
+$("filters").onclick=e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  filter=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));render();
+};
+$("list").onclick=function(e){
+  const b=e.target.closest("button");if(!b)return;
+  const id=Number(b.dataset.id);
+  if(b.dataset.a==="del"){if(!confirm("この予定を消しますか？"))return;items=items.filter(x=>x.id!==id)}
+  else{const it=items.find(x=>x.id===id);if(it)it.fin=!it.fin}
+  save();render();
+};
+$("showFin").onchange=render;
+$("today").textContent="きょうは "+jp(ymd(new Date()));
+
+// 日本の祝日（holidays-jp）をネットから読む。だめなら土日だけで数える
+fetch("https://holidays-jp.github.io/api/v1/date.json").then(r=>r.json()).then(d=>{
+  holidays=d||{};$("net").textContent="祝日データ：holidays-jp（ネットから読みこみ）";render();
+}).catch(()=>{$("net").textContent="祝日データを読めませんでした（土日だけを休みとして数えています）"});
+render();
+setInterval(renderHero,1000);
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

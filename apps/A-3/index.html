@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>◯択決め</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--ink:#111;--sub:#8a8a8a;--line:#e6e6e6}
+  html,body{height:100%}
+  body{margin:0;background:#fff;color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",system-ui,sans-serif;text-align:center;display:flex;flex-direction:column;min-height:100%}
+  header{padding:22px 12px 6px}
+  h1{margin:0;font-size:clamp(1.6rem,5vw,2.3rem);font-weight:800;letter-spacing:.06em}
+  h1 span{font-weight:400}
+  .sub{margin:6px 0 0;color:var(--sub);font-size:.95rem}
+  .ctrl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;padding:16px 10px 4px}
+  .stepper{display:flex;align-items:center;border:2px solid var(--ink);border-radius:999px;overflow:hidden;height:52px}
+  .stepper button{border:0;background:#fff;font-size:1.6rem;width:52px;height:100%;cursor:pointer;color:var(--ink)}
+  .stepper button:active{background:#f1f1f1}
+  .stepper input{border:0;width:3.2em;font-size:1.5rem;font-weight:800;text-align:center;font-family:inherit;color:var(--ink);background:transparent;-moz-appearance:textfield}
+  .stepper input::-webkit-inner-spin-button{display:none}
+  .stepper .lab{font-size:.9rem;color:var(--sub);padding-right:14px}
+  .btn{font:inherit;font-size:1.15rem;font-weight:700;padding:0 28px;height:52px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer;transition:transform .1s}
+  .btn:active{transform:scale(.97)}
+  .btn.main{background:var(--ink);color:#fff;min-width:9em}
+  .btn:disabled{opacity:.35;cursor:default}
+  #msg{min-height:2.2em;font-size:1.25rem;font-weight:700;margin:10px 8px 0;letter-spacing:.04em}
+  #msg.done{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 0 20px}
+  #board{width:92%;max-width:1100px;display:grid;justify-items:center;align-items:center}
+  .c{font-weight:800;line-height:1;color:var(--ink);transition:transform .22s cubic-bezier(.3,1.6,.5,1),color .5s;transform-origin:center;user-select:none;font-family:"Helvetica Neue","Arial Black",Arial,sans-serif;position:relative}
+  .c.big{transform:scale(1.5)}
+  .c.off{color:#fff}
+  .c.win::after{content:"";position:absolute;left:50%;top:50%;width:1.25em;height:1.25em;border:.05em solid var(--ink);border-radius:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;animation:ring .8s .1s ease-out forwards}
+  @keyframes ring{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+  .hist{color:var(--sub);font-size:.9rem;min-height:1.4em;margin:0 0 8px}
+  .hist b{color:var(--ink);margin:0 .15em}
+  .opts{font-size:.9rem;color:var(--sub)}
+  .opts label{cursor:pointer}
+  footer{margin:20px auto 24px;max-width:640px;text-align:left;padding:14px 18px;font-size:.9rem;color:#444;border-top:1px solid var(--line)}
+  footer h2{font-size:1rem;margin:0 0 4px}
+  footer ul{margin:0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>◯</span>択決め</h1>
+  <p class="sub">決められないときは、まかせてみよう</p>
+</header>
+<div class="ctrl">
+  <div class="stepper" aria-label="選択肢の数">
+    <button id="minus" aria-label="へらす">−</button>
+    <input id="num" type="number" min="2" max="26" value="5" inputmode="numeric">
+    <span class="lab">こ</span>
+    <button id="plus" aria-label="ふやす">＋</button>
+  </div>
+  <button id="start" class="btn main">スタート</button>
+  <button id="reset" class="btn">リセット</button>
+</div>
+<p class="opts"><label><input type="checkbox" id="snd" checked> 音を出す</label></p>
+<p id="msg"></p>
+<main><div id="board"></div></main>
+<p class="hist" id="hist"></p>
+
+<footer>
+  <h2>AIが考えて足したところ</h2>
+  <ul>
+    <li>数字は2〜26の間で入力します（アルファベットはZまでのため）。</li>
+    <li>3秒の間は、選ばれそうな文字が大きくなって次々に移り、最後に1つで止まります。</li>
+    <li>選ばれなかった文字は白になり、白い背景に消えるので、選ばれた文字だけが見えます。</li>
+  </ul>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const board=$('board'),numEl=$('num'),startBtn=$('start'),resetBtn=$('reset'),msg=$('msg');
+let cells=[],running=false,raf=null,history=[],ac=null;
+
+function beep(f,len,vol){
+  if(!$('snd').checked)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(vol||.12,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+len);
+    o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len);
+  }catch(e){}
+}
+function getN(){
+  let n=parseInt(numEl.value,10);
+  if(isNaN(n))n=5;
+  return Math.max(2,Math.min(26,n));
+}
+function render(){
+  const n=getN();
+  numEl.value=n;
+  board.innerHTML='';cells=[];
+  const narrow=window.innerWidth<600;
+  const maxCols=narrow?5:9;
+  const rows=Math.ceil(n/maxCols);
+  const cols=Math.ceil(n/rows);
+  board.style.gridTemplateColumns='repeat('+cols+',1fr)';
+  const w=board.clientWidth||window.innerWidth*0.92;
+  const hAvail=Math.max(220,window.innerHeight-330);
+  const size=Math.min(w/cols*0.62,hAvail/rows*0.5,150);
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');
+    d.className='c';
+    d.style.fontSize=size+'px';
+    d.style.padding=(size*0.32)+'px 0';
+    d.textContent=String.fromCharCode(65+i);
+    board.appendChild(d);cells.push(d);
+  }
+}
+function reset(){
+  if(raf)cancelAnimationFrame(raf);
+  running=false;
+  startBtn.disabled=false;numEl.disabled=false;
+  msg.textContent='';msg.className='';
+  render();
+}
+function start(){
+  if(running)return;
+  render();
+  running=true;
+  startBtn.disabled=true;numEl.disabled=true;
+  msg.textContent='えらんでいます…';msg.className='';
+  const n=cells.length;
+  const pick=Math.floor(Math.random()*n);
+  const t0=performance.now();
+  let next=0,cand=-1;
+  function loop(now){
+    const e=now-t0;
+    if(e<3000){
+      if(e>=next){
+        let c;
+        do{c=Math.floor(Math.random()*n)}while(c===cand&&n>1);
+        if(e>2600)c=pick; // 最後は選ばれた文字に落ちつく
+        if(cand>=0)cells[cand].classList.remove('big');
+        cand=c;cells[cand].classList.add('big');
+        beep(700+cand*25,.06,.08);
+        const r=e/3000;
+        next=e+70+380*r*r;
+      }
+      raf=requestAnimationFrame(loop);
+    }else{
+      cells.forEach((c,i)=>{
+        c.classList.toggle('big',i===pick);
+        c.classList.toggle('win',i===pick);
+        c.classList.toggle('off',i!==pick);
+      });
+      const L=String.fromCharCode(65+pick);
+      msg.textContent='けっか：'+L;msg.className='done';
+      beep(880,.18,.15);setTimeout(()=>beep(1320,.35,.15),150);
+      history.unshift(L);history=history.slice(0,8);
+      $('hist').innerHTML='これまで：'+history.map(h=>'<b>'+h+'</b>').join('');
+      running=false;
+      startBtn.disabled=false;numEl.disabled=false;
+    }
+  }
+  raf=requestAnimationFrame(loop);
+}
+$('minus').onclick=()=>{if(running)return;numEl.value=getN()-1;reset();};
+$('plus').onclick=()=>{if(running)return;numEl.value=getN()+1;reset();};
+startBtn.addEventListener('click',start);
+resetBtn.addEventListener('click',reset);
+numEl.addEventListener('change',reset);
+document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){if(document.activeElement!==numEl){e.preventDefault();start();}}});
+window.addEventListener('resize',()=>{if(!running&&!board.querySelector('.off'))render();});
+render();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

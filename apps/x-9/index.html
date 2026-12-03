@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誰でもどこでも英単語帳</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;background:linear-gradient(160deg,#6a5acd,#38b6ff);min-height:100vh;color:#222;font-size:18px;transition:background .4s}
+body.ok{background:linear-gradient(160deg,#35c76f,#ffd93b)}
+body.ng{background:linear-gradient(160deg,#5b6b88,#2c3550)}
+header{text-align:center;color:#fff;padding:14px 8px 4px}
+h1{margin:0;font-size:clamp(22px,5vw,34px);text-shadow:0 2px 4px rgba(0,0,0,.3)}
+main{max-width:720px;margin:0 auto;padding:10px 12px 20px}
+.card{background:#fff;border-radius:20px;padding:18px;margin:10px 0;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+h2{margin:0 0 10px;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:none;border-radius:14px;padding:12px 16px;min-height:48px;background:#eee;color:#222;touch-action:manipulation}
+.chip{flex:1 1 120px;border:3px solid #ddd;background:#fff;font-weight:bold}
+.chip.sel{border-color:#6a5acd;background:#ece8ff}
+.big{width:100%;margin-top:8px;background:#ff7a3c;color:#fff;font-weight:bold;font-size:20px;box-shadow:0 4px 0 #c9541d}
+.big.blue{background:#2f8cff;box-shadow:0 4px 0 #1b60b8}
+.big:active{transform:translateY(3px);box-shadow:none}
+.sub{background:#ece8ff;font-weight:bold}
+.bar{height:14px;background:#ddd;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd93b,#ff7a3c)}
+.emoji{font-size:80px;text-align:center;line-height:1.1}
+.word{font-size:clamp(44px,12vw,72px);font-weight:bold;text-align:center;color:#3a2fa0;word-break:break-all}
+.kana{text-align:center;font-size:22px;color:#666}
+.mean{font-size:30px;font-weight:bold;text-align:center;color:#d6401e;margin:8px 0}
+.ex{background:#f4f7ff;border-radius:12px;padding:10px;margin:8px 0}
+.ex b{font-size:20px}
+.tip{background:#fff6d6;border-radius:12px;padding:10px;margin:8px 0}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.opt{width:100%;margin:6px 0;background:#fff;border:3px solid #ccd;font-size:22px;font-weight:bold}
+.opt.right{background:#b9f3c9;border-color:#25a85a}
+.opt.wrong{background:#ffc9c9;border-color:#d33}
+.top{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:6px}
+.msg{font-size:26px;font-weight:bold;text-align:center;margin:6px 0}
+.hide{display:none}
+.shake{animation:shake .4s}
+.pop{animation:pop .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.fall{position:fixed;top:-50px;font-size:34px;pointer-events:none;z-index:9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+footer{max-width:720px;margin:0 auto;padding:0 12px 30px}
+footer .card{font-size:15px}
+footer ul{margin:4px 0;padding-left:20px}
+.small{font-size:15px;color:#555}
+main>.top{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.dict{background:linear-gradient(135deg,#eef4ff,#f6f0ff);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:15px;color:#444;min-height:44px}
+.dict .ipa{font-family:"Lucida Sans Unicode","Segoe UI",sans-serif;font-size:20px;color:#3a2fa0;font-weight:bold;margin-right:8px}
+.dict button{min-height:36px;padding:6px 12px;font-size:14px;background:#fff;border:2px solid #b9b0f5;font-weight:bold;margin:2px 4px 2px 0}
+.dict .def{display:block;margin-top:6px;font-size:14px;color:#555}
+.dict .def b{color:#6a5acd}
+.word{letter-spacing:.02em;text-shadow:0 3px 0 #e6e2ff}
+.emoji{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.card{animation:cin .35s ease}
+@keyframes cin{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.opt{transition:transform .12s,background .2s}
+.opt:not(:disabled):hover{transform:translateY(-2px);border-color:#9c90f0}
+.chip{transition:transform .12s}
+.chip:hover{transform:translateY(-2px)}
+</style>
+</head>
+<body>
+<header><h1>📘 誰でもどこでも英単語帳</h1></header>
+<main id="app"></main>
+<footer>
+<div class="card">
+<h2>AIが考えて足したところ</h2>
+<ul>
+<li>絵文字・カタカナの読み方・クイズ10問・経験値とレベルのしくみは、注文に細かく書かれていなかったので、簡単な形で足した。</li>
+<li>単語は各学年50語ずつのセットにした（教科書の全部の単語ではない）。ネットにつながると、辞書サイトから発音記号・本物の発音・英語の意味も出る。</li>
+<li>読み上げボタン（🔊）は端末の機能を使うので、使えない端末では音が出ない。</li>
+</ul>
+</div>
+</footer>
+<script>
+// [英語, 読み, 意味, 絵文字, 例文, 例文の意味, 使い方]
+var RAW={
+1:[
+["apple","アップル","りんご","🍎","I eat an apple every day.","毎日りんごを食べます。","母音(あいうえお)の音で始まる言葉の前は a ではなく an を使うよ。"],
+["dog","ドッグ","犬","🐶","My dog runs in the park.","私の犬は公園で走ります。","2ひき以上は dogs と s をつける。"],
+["cat","キャット","ねこ","🐱","The cat is on the chair.","ねこはいすの上にいます。","on は「〜の上に」という意味。"],
+["book","ブック","本","📖","I read a book at night.","夜に本を読みます。","read a book で「本を読む」。"],
+["school","スクール","学校","🏫","I go to school by bike.","自転車で学校に行きます。","go to school には a も the もつけない。"],
+["friend","フレンド","友だち","🧑‍🤝‍🧑","She is my best friend.","彼女は私の親友です。","best friend は「親友」。"],
+["water","ウォーター","水","💧","Can I have some water?","水をもらえますか。","数えられない名詞。a water とは言わないよ。"],
+["happy","ハッピー","うれしい","😊","I am happy today.","今日はうれしいです。","反対の言葉は sad(悲しい)。"],
+["eat","イート","食べる","🍽️","We eat lunch at noon.","私たちは正午に昼食を食べます。","過去形は ate。"],
+["run","ラン","走る","🏃","He runs fast.","彼は速く走ります。","he/she が主語のときは runs。過去形は ran。"],
+["big","ビッグ","大きい","🐘","An elephant is big.","ゾウは大きいです。","反対の言葉は small(小さい)。"],
+["morning","モーニング","朝","🌅","Good morning!","おはよう！","「Good morning.」は朝のあいさつ。"],
+["family", "ファミリー", "家族", "👨‍👩‍👧", "I love my family.", "私は家族が大好きです。", "family は家族全体をまとめて言う言葉。"],
+["teacher", "ティーチャー", "先生", "🧑‍🏫", "Ms. Sato is our English teacher.", "佐藤先生は私たちの英語の先生です。", "teach(教える)+ er(〜する人)。"],
+["music", "ミュージック", "音楽", "🎵", "I listen to music every day.", "私は毎日音楽を聞きます。", "listen to 〜 で「〜を聞く」。"],
+["play", "プレイ", "(スポーツを)する・遊ぶ", "⚽", "I play soccer after school.", "放課後にサッカーをします。", "スポーツには the をつけない。楽器は play the piano。"],
+["like", "ライク", "好きだ", "❤️", "I like cats.", "私はねこが好きです。", "好きなものが数えられるときは cats のように s をつける。"],
+["study", "スタディ", "勉強する", "✏️", "I study English at home.", "家で英語を勉強します。", "he/she が主語のときは studies。"],
+["house", "ハウス", "家", "🏠", "This is my house.", "これは私の家です。", "home は「わが家・家庭」という気持ちが入る言葉。"],
+["sea", "スィー", "海", "🌊", "We swim in the sea.", "私たちは海で泳ぎます。", "「海で」は in the sea。"],
+["rain", "レイン", "雨", "🌧️", "It rains a lot in June.", "6月は雨がたくさん降ります。", "rain は「雨」と「雨が降る」の両方。rainy は「雨の」。"],
+["summer", "サマー", "夏", "☀️", "Summer vacation starts in July.", "夏休みは7月に始まります。", "季節の前は in：in summer(夏に)。"],
+["winter", "ウィンター", "冬", "⛄", "We ski in winter.", "冬にスキーをします。", "spring(春)・summer(夏)・fall(秋)・winter(冬)。"],
+["tall", "トール", "背が高い", "🦒", "My brother is tall.", "兄は背が高いです。", "反対の言葉は short(背が低い)。"],
+["cold", "コールド", "寒い・冷たい", "🥶", "It is cold today.", "今日は寒いです。", "「かぜをひく」は catch a cold。"],
+["swim", "スウィム", "泳ぐ", "🏊", "I can swim fast.", "私は速く泳げます。", "過去形は swam。swimming は m を2つ重ねる。"],
+["song", "ソング", "歌", "🎤", "Let's sing a song.", "歌を歌おう。", "sing(歌う)と song(歌)をセットで覚えよう。"],
+["color", "カラー", "色", "🎨", "What color do you like?", "何色が好きですか。", "What color 〜? で色をたずねる。"],
+["bird", "バード", "鳥", "🐦", "A bird is singing.", "鳥が鳴いています。", "鳥が「鳴く」は sing を使う。"],
+["today", "トゥデイ", "今日", "📅", "What day is it today?", "今日は何曜日ですか。", "yesterday(昨日)・tomorrow(明日)もいっしょに。"],
+["father", "ファーザー", "父", "👨", "My father is a cook.", "私の父は料理人です。", "mother(母)とセットで覚えよう。"],
+["mother", "マザー", "母", "👩", "My mother likes flowers.", "私の母は花が好きです。", "my mother は she と同じなので likes と s がつく。"],
+["brother", "ブラザー", "兄・弟", "👦", "I have two brothers.", "私には兄弟が2人います。", "英語では兄も弟も brother。"],
+["sister", "シスター", "姉・妹", "👧", "My sister plays the piano.", "私の姉(妹)はピアノをひきます。", "楽器をひくときは play the 〜。"],
+["breakfast", "ブレックファスト", "朝食", "🍳", "I have breakfast at seven.", "私は7時に朝食を食べます。", "have breakfast で「朝食を食べる」。"],
+["lunch", "ランチ", "昼食", "🍱", "Let's eat lunch together.", "いっしょに昼食を食べよう。", "Let's 〜 で「〜しよう」。"],
+["dinner", "ディナー", "夕食", "🍛", "We have dinner at home.", "私たちは家で夕食を食べます。", "「家で」は at home。"],
+["week", "ウィーク", "週", "🗓️", "I practice tennis three times a week.", "私は週に3回テニスを練習します。", "〜 times a week で「週に〜回」。"],
+["new", "ニュー", "新しい", "🆕", "I have a new bike.", "私は新しい自転車を持っています。", "反対の言葉は old(古い)。"],
+["old", "オウルド", "古い・年をとった", "👴", "This temple is very old.", "この寺はとても古いです。", "How old are you? で年れいをたずねる。"],
+["walk", "ウォーク", "歩く", "🚶", "I walk to school.", "私は歩いて学校へ行きます。", "walk to 〜 で「〜へ歩いて行く」。"],
+["read", "リード", "読む", "📖", "I read a book every night.", "私は毎晩本を読みます。", "過去形も read。ただし発音は「レッド」。"],
+["write", "ライト", "書く", "✍️", "Please write your name here.", "ここにあなたの名前を書いてください。", "最初の w は読まない。right(右)と同じ発音。"],
+["speak", "スピーク", "話す", "🗣️", "Can you speak English?", "あなたは英語を話せますか。", "言語を「話す」ときは speak。"],
+["listen", "リスン", "聞く", "👂", "Listen to me, please.", "私の話を聞いてください。", "t は読まない。listen to 〜 の形で使う。"],
+["animal", "アニマル", "動物", "🐾", "What animal do you like?", "あなたはどんな動物が好きですか。", "What 〜 do you like? で好きなものをたずねる。"],
+["flower", "フラワー", "花", "🌷", "These flowers are pretty.", "これらの花はかわいいです。", "「これらの」は these。"],
+["sport", "スポート", "スポーツ", "🏀", "What sport do you play?", "あなたは何のスポーツをしますか。", "sports と s をつけて使うことも多い。"],
+["hungry", "ハングリー", "おなかがすいた", "😋", "I am hungry now.", "私は今おなかがすいています。", "反対は full(おなかがいっぱいの)。"],
+["sleep", "スリープ", "ねむる", "😴", "I sleep for eight hours.", "私は8時間ねむります。", "名詞も sleep(すいみん)。"]
+],
+2:[
+["beautiful","ビューティフル","美しい","🌸","The flowers are beautiful.","花が美しいです。","beauty(美)+ ful(〜に満ちた)でできた言葉。"],
+["important","インポータント","大切な","🔑","Sleep is important.","睡眠は大切です。","It is important to 〜 で「〜することは大切」。"],
+["visit","ヴィジット","訪れる","🗼","I will visit Kyoto.","私は京都を訪れるつもりです。","人にも場所にも使える。visit my friend。"],
+["library","ライブラリー","図書館","📚","I study in the library.","私は図書館で勉強します。","本を買う店は bookstore(本屋)だよ。"],
+["difficult","ディフィカルト","難しい","🧩","This puzzle is difficult.","このパズルは難しいです。","反対の言葉は easy(簡単な)。"],
+["forget","フォゲット","忘れる","🤔","Don't forget your umbrella.","かさを忘れないでね。","過去形は forgot。Don't forget 〜 で「〜を忘れないで」。"],
+["travel","トラベル","旅行する","✈️","I want to travel abroad.","外国を旅行したいです。","want to 〜 は「〜したい」。"],
+["language","ランゲージ","言語","🗣️","English is a language.","英語は言語です。","「日本語」は the Japanese language とも言える。"],
+["borrow","ボロー","借りる","🤝","May I borrow your pen?","ペンを借りてもいいですか。","反対は lend(貸す)。May I 〜? は「〜してもいいですか」。"],
+["weather","ウェザー","天気","⛅","The weather is nice today.","今日は天気がいいです。","How is the weather? で天気をたずねる。"],
+["dangerous","デインジャラス","危険な","⚠️","This road is dangerous.","この道は危険です。","反対の言葉は safe(安全な)。"],
+["early","アーリー","早い","⏰","I get up early.","私は早く起きます。","反対の言葉は late(遅い)。"],
+["interesting", "インタレスティング", "おもしろい", "🤩", "This book is interesting.", "この本はおもしろいです。", "比べるときは more interesting。funny は「(笑える)おもしろい」。"],
+["popular", "ポピュラー", "人気のある", "🏆", "Soccer is popular in Brazil.", "サッカーはブラジルで人気があります。", "popular among 〜 で「〜の間で人気」。"],
+["useful", "ユースフル", "役に立つ", "🛠️", "This dictionary is useful.", "この辞書は役に立ちます。", "use(使う)+ ful(〜に満ちた)。"],
+["finish", "フィニッシュ", "終える", "🏁", "I finished my homework.", "宿題を終えました。", "finish 〜ing で「〜し終える」：finish reading。"],
+["arrive", "アライヴ", "着く", "🚉", "The train arrived at the station.", "電車が駅に着きました。", "せまい場所は arrive at、国や都市は arrive in。"],
+["invite", "インヴァイト", "招待する", "💌", "She invited me to her party.", "彼女は私をパーティーに招待してくれました。", "名詞は invitation(招待)。"],
+["remember", "リメンバー", "覚えている・思い出す", "🧠", "I remember your name.", "あなたの名前を覚えています。", "反対の言葉は forget(忘れる)。"],
+["teach", "ティーチ", "教える", "👩‍🏫", "He teaches math.", "彼は数学を教えています。", "過去形は taught。"],
+["job", "ジョブ", "仕事", "💼", "What is your dream job?", "あなたの夢の仕事は何ですか。", "job は一つ一つの仕事・職のこと。"],
+["future", "フューチャー", "未来・将来", "🚀", "I want to be a doctor in the future.", "将来は医者になりたいです。", "in the future で「将来」。"],
+["hospital", "ホスピタル", "病院", "🏥", "My grandmother is in the hospital.", "祖母は入院しています。", "in the hospital で「入院している」。"],
+["museum", "ミューズィアム", "博物館・美術館", "🏛️", "We went to the museum.", "私たちは博物館に行きました。", "美術館は art museum とも言う。"],
+["festival", "フェスティバル", "祭り", "🎆", "The summer festival is fun.", "夏祭りは楽しいです。", "fun は「楽しいこと」。"],
+["country", "カントリー", "国", "🗾", "Japan is an island country.", "日本は島国です。", "複数形は countries(y を i に変えて es)。"],
+["different", "ディファレント", "ちがう", "🔀", "My idea is different from yours.", "私の考えはあなたのとはちがいます。", "be different from 〜 で「〜とちがう」。"],
+["easy", "イージー", "簡単な", "👌", "This question is easy.", "この問題は簡単です。", "反対の言葉は difficult(難しい)。"],
+["famous", "フェイマス", "有名な", "🌟", "Mt. Fuji is famous.", "富士山は有名です。", "be famous for 〜 で「〜で有名だ」。"],
+["tired", "タイアード", "疲れた", "😩", "I am tired after practice.", "練習のあとで疲れています。", "-ed の形で「(人が)〜な気持ち」を表す。"],
+["hobby", "ホビー", "趣味", "🎸", "My hobby is taking pictures.", "私の趣味は写真をとることです。", "〜ing で「〜すること」。"],
+["dream", "ドリーム", "夢", "💭", "My dream is to be a doctor.", "私の夢は医者になることです。", "to + 動詞で「〜すること」。"],
+["practice", "プラクティス", "練習する", "🏃", "We practice every day.", "私たちは毎日練習します。", "名詞も practice(練習)。"],
+["history", "ヒストリー", "歴史", "🏯", "I am interested in history.", "私は歴史に興味があります。", "be interested in 〜 で「〜に興味がある」。"],
+["science", "サイエンス", "理科・科学", "🔬", "Science is my favorite subject.", "理科は私のいちばん好きな教科です。", "subject は「教科」。"],
+["sick", "シック", "病気の", "🤒", "I was sick yesterday.", "私は昨日、病気でした。", "was は am / is の過去形。"],
+["careful", "ケアフル", "注意深い", "⚠️", "Be careful on the road.", "道路では気をつけてね。", "Be careful. で「気をつけて」。"],
+["quiet", "クワイエット", "静かな", "🤫", "Please be quiet in the library.", "図書館では静かにしてください。", "quite(かなり)とつづりが似ているので注意。"],
+["strong", "ストロング", "強い", "💪", "He is a strong player.", "彼は強い選手です。", "反対の言葉は weak(弱い)。"],
+["clean", "クリーン", "そうじする・きれいな", "🧹", "We clean our classroom every day.", "私たちは毎日教室をそうじします。", "形容詞では「きれいな・清潔な」。"],
+["leave", "リーヴ", "出発する・去る", "🚉", "The train leaves at nine.", "電車は9時に出発します。", "leave home で「家を出る」。過去形は left。"],
+["lose", "ルーズ", "なくす・負ける", "😢", "Don't lose your key.", "かぎをなくさないでね。", "過去形は lost。"],
+["win", "ウィン", "勝つ", "🏆", "Our team won the game.", "私たちのチームは試合に勝ちました。", "過去形は won(ワン)。"],
+["send", "センド", "送る", "📮", "I will send you a letter.", "あなたに手紙を送ります。", "過去形は sent。"],
+["answer", "アンサー", "答える・答え", "✋", "Please answer the question.", "その質問に答えてください。", "w は読まない。"],
+["without", "ウィズアウト", "〜なしで", "🚫", "I can't live without music.", "私は音楽なしでは生きられません。", "反対は with(〜といっしょに)。"],
+["abroad", "アブロード", "外国へ・外国で", "✈️", "I want to go abroad.", "私は外国へ行きたいです。", "go abroad。to はつけない。"],
+["voice", "ヴォイス", "声", "🎤", "She has a beautiful voice.", "彼女は美しい声をしています。", "「大きな声で」は in a loud voice。"],
+["kind", "カインド", "親切な・種類", "😊", "He is kind to everyone.", "彼はみんなに親切です。", "a kind of 〜 で「一種の〜」。"],
+["exciting", "イクサイティング", "わくわくさせる", "🎢", "The game was exciting.", "その試合はわくわくしました。", "人がわくわくしているときは excited。"]
+],
+3:[
+["environment","インヴァイロンメント","環境","🌍","We must protect the environment.","私たちは環境を守らなければなりません。","must は「〜しなければならない」。"],
+["culture","カルチャー","文化","🎎","I am interested in Japanese culture.","私は日本の文化に興味があります。","be interested in 〜 で「〜に興味がある」。"],
+["population","ポピュレイション","人口","👥","The population of Tokyo is large.","東京の人口は多いです。","人口が「多い・少ない」は large / small を使う。"],
+["decide","ディサイド","決める","🎯","I decided to join the team.","私はチームに入ると決めました。","decide to 〜 で「〜すると決める」。名詞は decision。"],
+["believe","ビリーブ","信じる","🙏","I believe in you.","私はあなたを信じています。","believe in 〜 は「〜の力を信じる」。"],
+["traditional","トラディショナル","伝統的な","🏯","Kimono is traditional clothing.","着物は伝統的な服です。","名詞は tradition(伝統)。"],
+["volunteer","ヴォランティア","ボランティア","🙌","She is a volunteer at the hospital.","彼女は病院のボランティアです。","「進んでやる人」という意味。"],
+["experience","イクスピアリエンス","経験","🌟","It was a great experience.","すばらしい経験でした。","動詞として「経験する」でも使える。"],
+["information","インフォメーション","情報","ℹ️","I need more information.","もっと情報が必要です。","数えられない名詞。informations とは言わない。"],
+["discover","ディスカヴァー","発見する","🔭","Scientists discovered a new star.","科学者が新しい星を発見しました。","名詞は discovery(発見)。"],
+["recycle","リサイクル","再利用する","♻️","We recycle cans and bottles.","私たちは缶とびんを再利用します。","re(もう一度)+ cycle(まわる)。"],
+["imagine","イマジン","想像する","💭","Imagine you are a bird.","あなたが鳥だと想像してみて。","名詞は imagination(想像力)。"],
+["peace", "ピース", "平和", "🕊️", "We hope for world peace.", "私たちは世界平和を願っています。", "piece(1切れ)と同じ発音なので注意。"],
+["protect", "プロテクト", "守る", "🛡️", "Trees protect the land from floods.", "木は洪水から土地を守ります。", "protect A from B で「BからAを守る」。"],
+["communicate", "コミュニケイト", "意思を伝え合う", "💬", "We communicate with people in English.", "私たちは英語で人と意思を伝え合います。", "名詞は communication。"],
+["technology", "テクノロジー", "科学技術", "🤖", "Technology changes our lives.", "科学技術は私たちの生活を変えます。", "AI やスマホも technology の一つ。"],
+["energy", "エナジー", "エネルギー", "⚡", "We should save energy.", "私たちはエネルギーを節約するべきです。", "発音は「エナジー」。should は「〜するべき」。"],
+["solve", "ソルヴ", "解決する", "🔧", "We solved the problem together.", "私たちはいっしょにその問題を解決しました。", "名詞は solution(解決策)。"],
+["success", "サクセス", "成功", "🏅", "Practice is the key to success.", "練習は成功へのかぎです。", "形容詞は successful(成功した)。"],
+["possible", "ポッシブル", "可能な", "✅", "Is it possible to finish today?", "今日終えることは可能ですか。", "反対の言葉は impossible(不可能な)。"],
+["various", "ヴェアリアス", "さまざまな", "🎨", "There are various kinds of animals.", "さまざまな種類の動物がいます。", "various kinds of 〜 で「さまざまな種類の〜」。"],
+["local", "ローカル", "地元の", "🏘️", "I like local food.", "私は地元の食べ物が好きです。", "地域の人々は local people。"],
+["invent", "インヴェント", "発明する", "💡", "Edison invented many things.", "エジソンは多くのものを発明しました。", "名詞は invention(発明)。"],
+["challenge", "チャレンジ", "挑戦", "🧗", "Let's try a new challenge.", "新しい挑戦をしてみよう。", "英語の challenge は「難しい課題・挑戦」。"],
+["society", "ソサイエティ", "社会", "🏙️", "We live in a society.", "私たちは社会の中で生きています。", "形容詞は social(社会の)。"],
+["message", "メッセージ", "伝言・メッセージ", "✉️", "I sent a message to my friend.", "友だちにメッセージを送りました。", "sent は send(送る)の過去形。"],
+["hope", "ホープ", "望む・希望", "🌠", "I hope you like it.", "気に入ってくれるとうれしいです。", "hope は実現しそうなこと、wish は実現しにくいことに使う。"],
+["respect", "リスペクト", "尊敬する", "🙇", "I respect my parents.", "私は両親を尊敬しています。", "名詞も respect(尊敬)。"],
+["effort", "エフォート", "努力", "💦", "She made a great effort.", "彼女はとても努力しました。", "make an effort で「努力する」。"],
+["global", "グローバル", "地球規模の", "🌐", "Global warming is a big problem.", "地球温暖化は大きな問題です。", "globe(地球)からできた言葉。"],
+["disaster", "ディザスター", "災害", "🌪️", "We must prepare for disasters.", "私たちは災害に備えなければなりません。", "prepare for 〜 で「〜に備える」。"],
+["survive", "サヴァイヴ", "生き残る", "🆘", "Plants need water to survive.", "植物は生きのびるために水が必要です。", "名詞は survival(生存)。"],
+["opinion", "オピニオン", "意見", "🗨️", "What is your opinion?", "あなたの意見は何ですか。", "In my opinion, 〜 で「私の意見では〜」。"],
+["agree", "アグリー", "賛成する", "👍", "I agree with you.", "私はあなたに賛成です。", "反対は disagree。I am agree とは言わない。"],
+["advice", "アドヴァイス", "助言", "🧭", "Thank you for your advice.", "助言をありがとう。", "数えられない名詞なので an advice とは言わない。"],
+["foreign", "フォーリン", "外国の", "🌏", "I want to make foreign friends.", "私は外国の友だちを作りたいです。", "g は読まない。foreigner は「外国人」。"],
+["government", "ガヴァメント", "政府", "🏛️", "The government made a new law.", "政府は新しい法律を作りました。", "govern(治める)+ ment。"],
+["resource", "リソース", "資源", "⛏️", "Water is an important resource.", "水は大切な資源です。", "natural resources で「天然資源」。"],
+["pollution", "ポリューション", "汚染", "🏭", "Air pollution is a serious problem.", "大気汚染は深刻な問題です。", "動詞は pollute(汚染する)。"],
+["reduce", "リデュース", "減らす", "📉", "Let's reduce plastic waste.", "プラスチックごみを減らそう。", "reduce・reuse・recycle で「3R」。"],
+["increase", "インクリース", "増える・増やす", "📈", "The number of visitors increased.", "訪問者の数が増えました。", "反対は decrease(減る)。"],
+["among", "アマング", "〜の間で", "👥", "This song is popular among young people.", "この歌は若者の間で人気です。", "2つの間は between、3つ以上の間は among。"],
+["although", "オールゾウ", "〜だけれども", "🔄", "Although it was raining, we played soccer.", "雨がふっていたけれど、私たちはサッカーをしました。", "though とほぼ同じ意味。"],
+["realize", "リアライズ", "気づく・実現する", "💡", "I realized my mistake.", "私は自分のまちがいに気づきました。", "realize a dream で「夢を実現する」。"],
+["support", "サポート", "支える", "🤝", "My family supports my dream.", "家族は私の夢を支えてくれています。", "名詞も support(支え)。"],
+["citizen", "シティズン", "市民", "🧑‍🤝‍🧑", "Every citizen has the right to vote.", "すべての市民に投票する権利があります。", "right は「権利」の意味もある。"],
+["ability", "アビリティ", "能力", "🧠", "She has the ability to lead a team.", "彼女にはチームを引っぱる力があります。", "形容詞は able(〜できる)。"],
+["mistake", "ミステイク", "まちがい", "❌", "Don't be afraid of making mistakes.", "まちがえることをこわがらないで。", "make a mistake で「まちがえる」。"],
+["condition", "コンディション", "状態・条件", "🌡️", "The road conditions are bad today.", "今日は道路の状態が悪いです。", "「体調」の意味でも使う。"],
+["international", "インターナショナル", "国際的な", "🗺️", "English is an international language.", "英語は国際的な言葉です。", "inter(〜の間)+ national(国の)。"]
+]};
+var W=[];
+for(var g in RAW){RAW[g].forEach(function(a){W.push({id:g+a[0],g:+g,en:a[0],kana:a[1],ja:a[2],em:a[3],ex:a[4],exja:a[5],tip:a[6]});});}
+var byId={};W.forEach(function(w){byId[w.id]=w;});
+
+var S={weak:[],xp:0,best:0};
+try{var d=JSON.parse(localStorage.getItem("vibe-x9-eitan_v1")||"null");if(d){S.weak=(d.weak||[]).filter(function(x){return byId[x];});S.xp=d.xp||0;S.best=d.best||0;}}catch(e){}
+function save(){try{localStorage.setItem("vibe-x9-eitan_v1",JSON.stringify(S));}catch(e){}}
+// 英語の辞書（dictionaryapi.dev）から、発音記号・本物の発音・英語での意味を読む
+var DICT={};
+function playUrl(u){try{new Audio(u).play().catch(function(){});}catch(e){}}
+function loadDict(en){
+ function show(d){var el=document.getElementById("dict");if(!el||el.dataset.w!==en)return;
+  if(!d){el.innerHTML='🌐 辞書が読めませんでした（ネットにつながっていないかも）';return;}
+  var h=d.ipa?'<span class="ipa">'+d.ipa+'</span>':'';
+  d.audio.forEach(function(a){h+='<button onclick="playUrl(\''+a.url+'\')">🔈 本物の発音（'+a.k+'）</button>';});
+  if(!h)h='発音記号は見つかりませんでした';
+  if(d.def)h+='<span class="def"><b>英語で言うと：</b>'+d.def+'</span>';
+  el.innerHTML=h;}
+ if(DICT[en]!==undefined){show(DICT[en]);return;}
+ fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(en)).then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||!j.length){DICT[en]=null;show(null);return;}
+  var ipa="",audio=[],def="";
+  j.forEach(function(e){(e.phonetics||[]).forEach(function(ph){if(!ipa&&ph.text)ipa=ph.text;
+   if(ph.audio&&/^https:/.test(ph.audio)){var k=/-us\./.test(ph.audio)?"アメリカ":/-uk\./.test(ph.audio)?"イギリス":/-au\./.test(ph.audio)?"オーストラリア":"英語";
+    if(!audio.some(function(a){return a.k===k;}))audio.push({url:ph.audio.replace(/'/g,""),k:k});}});
+   if(!ipa&&e.phonetic)ipa=e.phonetic;
+   if(!def&&e.meanings&&e.meanings[0]&&e.meanings[0].definitions[0])def=e.meanings[0].definitions[0].definition;});
+  DICT[en]={ipa:ipa.replace(/[<>&]/g,""),audio:audio.slice(0,2),def:def.replace(/[<>&]/g,"")};show(DICT[en]);
+ }).catch(function(){show(null);});
+}
+
+var pool="1",st={},qz={};
+var app=document.getElementById("app");
+function $(h){app.innerHTML=h;window.scrollTo(0,0);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function poolList(){return pool==="weak"?S.weak.map(function(i){return byId[i];}):W.filter(function(w){return w.g==+pool;});}
+
+// 音
+var AC=null;
+function tone(f,t,dur,type,vol){try{
+ if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+ var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;
+ var s=AC.currentTime+t;g.gain.setValueAtTime(vol||.2,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);
+ o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+dur);}catch(e){}}
+function sndOk(){tone(523,0,.15);tone(659,.12,.15);tone(784,.24,.3);}
+function sndNg(){tone(330,0,.25,"sawtooth",.12);tone(220,.22,.5,"sawtooth",.12);}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function rain(list,n){for(var i=0;i<n;i++){(function(){var s=document.createElement("span");s.className="fall";
+ s.textContent=list[Math.floor(Math.random()*list.length)];s.style.left=Math.random()*95+"vw";
+ s.style.animationDuration=(1.5+Math.random()*1.5)+"s";document.body.appendChild(s);setTimeout(function(){s.remove();},3200);})();}}
+function mood(c){document.body.className=c||"";}
+
+function level(){return Math.floor(S.xp/50)+1;}
+function home(){
+ mood("");
+ var chips=[["1","🌱 中学1年"],["2","🌿 中学2年"],["3","🌳 中学3年"],["weak","📕 苦手問題集("+S.weak.length+")"]]
+  .map(function(c){return '<button class="chip'+(pool===c[0]?' sel':'')+'" onclick="setPool(\''+c[0]+'\')">'+c[1]+'</button>';}).join("");
+ var n=poolList().length;
+ $('<div class="card"><div class="top"><span>⭐ レベル '+level()+'</span><span>ベスト '+S.best+'/10</span></div>'+
+ '<div class="bar"><i style="width:'+(S.xp%50)*2+'%"></i></div><div class="small">あと '+(50-S.xp%50)+' ポイントでレベルアップ！</div></div>'+
+ '<div class="card"><h2>① どれを勉強する？</h2><div class="chips">'+chips+'</div><p class="small">'+(pool==="weak"?'まちがえた単語がここに集まります。クイズで正解すると、はずれます。':'この学年の単語は '+n+' 語です。')+'</p></div>'+
+ '<div class="card"><h2>② どうやって勉強する？</h2>'+
+ '<button class="big blue" onclick="startStudy()">📖 単語カードで学ぶ</button>'+
+ '<button class="big" onclick="startQuiz()">🎮 クイズに挑戦（10問）</button></div>');
+}
+function setPool(p){pool=p;home();}
+
+function startStudy(){var l=poolList();if(!l.length){alert("苦手な単語はまだありません。クイズに挑戦しよう！");return;}
+ st={list:l,i:0,show:false};study();}
+function study(){
+ mood("");var w=st.list[st.i];var isW=S.weak.indexOf(w.id)>=0;
+ var back='<div class="top"><span>'+(st.i+1)+' / '+st.list.length+'</span><button class="sub" onclick="home()">🏠 もどる</button></div>';
+ var body='<div class="emoji">'+w.em+'</div><div class="word">'+w.en+'</div><div class="kana">'+w.kana+'</div>'+
+ '<button class="sub" style="width:100%;margin:8px 0" onclick="speak(\''+w.en+'\')">🔊 発音を聞く</button>'+
+ '<div class="dict" id="dict" data-w="'+w.en+'">🌐 辞書を読みこみ中…</div>';
+ if(st.show){body+='<div class="mean">'+w.ja+'</div><div class="ex"><b>'+w.ex+'</b><br>'+w.exja+'</div><div class="tip">💡 使い方：'+w.tip+'</div>'+
+  '<button class="sub" style="width:100%" onclick="toggleWeak(\''+w.id+'\')">'+(isW?'📕 苦手からはずす':'📕 苦手に入れる')+'</button>';}
+ else body+='<button class="big" onclick="st.show=true;study()">👀 意味と例文を見る</button>';
+ body+='<div class="row" style="margin-top:10px"><button class="sub" onclick="mv(-1)">◀ まえ</button><button class="sub" onclick="mv(1)">つぎ ▶</button></div>';
+ $(back+'<div class="card">'+body+'</div>');
+ loadDict(w.en);
+}
+function mv(d){st.i=(st.i+d+st.list.length)%st.list.length;st.show=false;study();}
+function toggleWeak(id){var k=S.weak.indexOf(id);if(k>=0)S.weak.splice(k,1);else S.weak.push(id);save();study();}
+
+function startQuiz(){var l=poolList();if(!l.length){alert("苦手な単語はまだありません。学年を選んでクイズに挑戦しよう！");return;}
+ qz={list:shuffle(l).slice(0,10),i:0,score:0,combo:0,max:0,done:false};quiz();}
+function quiz(){
+ mood("");var w=qz.list[qz.i];qz.done=false;qz.type=Math.random()<.5?0:1;
+ var others=shuffle(W.filter(function(x){return x.id!==w.id&&(qz.type?x.en:x.ja)!==(qz.type?w.en:w.ja);})).slice(0,3);
+ qz.opts=shuffle(others.concat([w]));
+ var q=qz.type?('<div class="emoji">❓</div><div class="mean">'+w.ja+'</div><div class="kana">英語でなに？</div>'):
+  ('<div class="emoji">'+w.em+'</div><div class="word">'+w.en+'</div><div class="kana">'+w.kana+' ／ どんな意味？</div>');
+ var o=qz.opts.map(function(x,i){return '<button class="opt" id="o'+i+'" onclick="ans('+i+')">'+(qz.type?x.en:x.ja)+'</button>';}).join("");
+ $('<div class="top"><span>第 '+(qz.i+1)+' 問 / '+qz.list.length+'</span><span>🔥 コンボ '+qz.combo+'　⭐ '+qz.score+'点</span></div>'+
+ '<div class="card" id="qc">'+q+'<div id="fb"></div>'+o+'</div><div id="nx"></div>'+
+ '<button class="sub" style="width:100%" onclick="home()">🏠 やめる</button>');
+}
+function ans(i){
+ if(qz.done)return;qz.done=true;
+ var w=qz.list[qz.i],c=qz.opts[i].id===w.id;
+ qz.opts.forEach(function(x,k){var b=document.getElementById("o"+k);b.disabled=true;if(x.id===w.id)b.classList.add("right");});
+ var card=document.getElementById("qc");
+ var det='<div class="ex"><div style="font-size:50px;text-align:center">'+w.em+'</div><div class="word" style="font-size:40px">'+w.en+'</div><div class="mean">'+w.ja+'</div><b>'+w.ex+'</b><br>'+w.exja+'</div><div class="tip">💡 '+w.tip+'</div>';
+ var fb;
+ if(c){qz.score++;qz.combo++;if(qz.combo>qz.max)qz.max=qz.combo;S.xp+=10+Math.min(qz.combo,5)*2;
+  var k=S.weak.indexOf(w.id);if(pool==="weak"&&k>=0)S.weak.splice(k,1);
+  fb='<div class="msg" style="color:#1d9a4c">🎉 せいかい！やったね！'+(qz.combo>=3?' 🔥'+qz.combo+'れんぞく！':'')+'</div>';
+  mood("ok");sndOk();rain(["🎉","⭐","✨","🎊",w.em],18);card.classList.add("pop");
+ }else{qz.combo=0;if(S.weak.indexOf(w.id)<0)S.weak.push(w.id);
+  document.getElementById("o"+i).classList.add("wrong");
+  fb='<div class="msg" style="color:#c0392b">😢 ざんねん…つぎはがんばろう</div>';
+  mood("ng");sndNg();rain(["😢","💧","☁️"],14);card.classList.add("shake");}
+ save();
+ document.getElementById("fb").innerHTML=fb+det;
+ var last=qz.i>=qz.list.length-1;
+ document.getElementById("nx").innerHTML='<button class="big" onclick="'+(last?'result()':'qz.i++;quiz()')+'">'+(last?'🏁 けっかを見る':'つぎの問題 ▶')+'</button>';
+ document.getElementById("nx").scrollIntoView({behavior:"smooth",block:"end"});
+}
+function result(){
+ var n=qz.list.length,s=qz.score,r=s/n;
+ if(s>S.best&&pool!=="weak")S.best=s;
+ save();
+ var stars=r>=.9?"🌟🌟🌟":r>=.6?"⭐⭐":r>0?"⭐":"💪";
+ var m=r>=.9?"すごい！天才！🎉":r>=.6?"いいね！あと少し！😊":"まちがえた単語は「苦手問題集」に入れたよ。また挑戦しよう！";
+ mood(r>=.6?"ok":"ng");
+ if(r>=.6){sndOk();rain(["🎉","⭐","🎊","✨"],30);}else sndNg();
+ $('<div class="card"><div class="emoji">'+stars+'</div><div class="msg">'+s+' / '+n+' 問 正解</div><div class="msg" style="font-size:20px">'+m+'</div>'+
+ '<p class="small" style="text-align:center">いちばん長いコンボ：'+qz.max+'　／　レベル '+level()+'　／　苦手な単語：'+S.weak.length+'語</p>'+
+ '<button class="big" onclick="startQuiz()">🔁 もう一回</button>'+
+ '<button class="big blue" onclick="pool=\'weak\';home()">📕 苦手問題集へ</button>'+
+ '<button class="sub" style="width:100%;margin-top:8px" onclick="home()">🏠 ホームへ</button></div>');
+}
+home();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

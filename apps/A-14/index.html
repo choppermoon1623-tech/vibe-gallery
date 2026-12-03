@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>社会単語暗記メーカー</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#050816;color:#d8f6ff;font-family:"Segoe UI","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;font-size:18px;
+background-image:linear-gradient(rgba(0,255,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,230,.06) 1px,transparent 1px);background-size:32px 32px}
+header{padding:18px 12px 10px;text-align:center;border-bottom:1px solid #0ff4;background:rgba(5,8,22,.85)}
+h1{margin:0;font-size:clamp(24px,6vw,38px);letter-spacing:.08em;color:#0ff;text-shadow:0 0 8px #0ff,0 0 22px #08f}
+.sub{font-size:14px;color:#f0f;text-shadow:0 0 6px #f0f;letter-spacing:.2em;margin-top:4px}
+main{max-width:720px;margin:0 auto;padding:16px 14px 30px}
+.panel{border:1px solid #0ff;border-radius:14px;padding:18px;background:rgba(8,20,45,.85);box-shadow:0 0 14px #0ff4,inset 0 0 18px #0ff1}
+h2{margin:0 0 12px;font-size:20px;color:#0ff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{font:inherit;font-weight:bold;color:#0ff;background:#06122a;border:2px solid #0ff;border-radius:12px;padding:16px 10px;min-height:56px;cursor:pointer;box-shadow:0 0 10px #0ff5;transition:.15s}
+button:hover,button:active{background:#0ff;color:#041020;box-shadow:0 0 20px #0ff}
+button.mix{grid-column:1/3;border-color:#f0f;color:#f0f;box-shadow:0 0 10px #f0f5}
+button.mix:hover,button.mix:active{background:#f0f;color:#fff;box-shadow:0 0 20px #f0f}
+button.ok{border-color:#3f8;color:#3f8;box-shadow:0 0 10px #3f85}
+button.ok:hover,button.ok:active{background:#3f8;color:#031}
+button.ng{border-color:#fa0;color:#fa0;box-shadow:0 0 10px #fa05}
+button.ng:hover,button.ng:active{background:#fa0;color:#310}
+button.small{padding:8px 14px;min-height:40px;font-size:15px}
+.hidden{display:none}
+.bar{height:10px;background:#0a1a35;border:1px solid #0ff6;border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,#0ff,#f0f);box-shadow:0 0 10px #0ff;transition:.3s}
+.info{display:flex;justify-content:space-between;font-size:15px;color:#8de}
+.tag{display:inline-block;border:1px solid #f0f;color:#f0f;border-radius:20px;padding:2px 12px;font-size:14px;margin-bottom:10px}
+.q{font-size:clamp(20px,4.8vw,26px);line-height:1.7;min-height:100px;font-weight:bold}
+.label{font-size:13px;color:#0ff;letter-spacing:.2em}
+.ans{margin-top:14px;padding:14px;border:1px dashed #3f8;border-radius:10px;background:rgba(0,255,120,.07);font-size:clamp(20px,5vw,28px);color:#7fb;font-weight:bold;line-height:1.6;text-shadow:0 0 8px #3f8}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.big{font-size:44px;color:#0ff;text-shadow:0 0 12px #0ff;text-align:center;margin:8px 0}
+.miss{margin:10px 0;padding-left:20px;font-size:16px;line-height:1.6;color:#fc8}
+footer{max-width:720px;margin:0 auto;padding:0 14px 30px;position:relative;z-index:1}
+#rain{position:fixed;inset:0;z-index:0;opacity:.18;pointer-events:none}
+header,main{position:relative;z-index:1}
+h1{animation:glitch 6s infinite}
+@keyframes glitch{0%,92%,100%{transform:none;text-shadow:0 0 8px #0ff,0 0 22px #08f}93%{transform:translate(-2px,1px);text-shadow:-3px 0 #f0f,3px 0 #0ff}95%{transform:translate(2px,-1px);text-shadow:3px 0 #f0f,-3px 0 #0ff}97%{transform:none}}
+.stat{display:block;font-size:12px;font-weight:normal;opacity:.85;margin-top:4px;letter-spacing:.05em}
+.meter{height:4px;background:#0a1a35;border-radius:2px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#0ff,#3f8)}
+button:hover .meter i,button:active .meter i{background:#041020}
+.q::after{content:"_";animation:blink 1s steps(1) infinite;color:#0ff}
+.q.done::after{content:""}
+@keyframes blink{50%{opacity:0}}
+.panel{animation:boot .3s ease}
+@keyframes boot{from{opacity:0;transform:scaleY(.96)}}
+.keys{font-size:12px;color:#5ab;text-align:center;margin-top:10px;letter-spacing:.05em}
+.combo{color:#f0f;font-weight:bold;text-shadow:0 0 6px #f0f}
+footer .panel{border-color:#f0f8;box-shadow:0 0 10px #f0f3}
+footer h3{margin:0 0 8px;font-size:16px;color:#f0f}
+footer ul{margin:0;padding-left:20px;font-size:14px;line-height:1.7;color:#cbd}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<header>
+<h1>社会単語暗記メーカー</h1>
+<div class="sub">SOCIAL STUDIES // WORD HACK</div>
+</header>
+<main>
+<section id="menu" class="panel">
+<h2>▶ 出す問題をえらぼう（10問ずつ）</h2>
+<div class="grid">
+<button data-m="地理">🌏 地理</button>
+<button data-m="歴史">🏯 歴史</button>
+<button data-m="公民">⚖️ 公民</button>
+<button data-m="all" class="mix">🌀 ぜんぶごちゃまぜ</button>
+</div>
+<p style="font-size:14px;color:#8de;margin:14px 0 0">中１〜中３で習う社会の単語を、問題→答えの順に見て覚えよう。</p>
+</section>
+
+<section id="card" class="panel hidden">
+<div class="info"><span id="modeName"></span><span class="combo" id="combo"></span><span id="count"></span></div>
+<div class="bar"><div id="prog"></div></div>
+<div class="tag" id="field"></div>
+<div class="label">QUESTION</div>
+<div class="q" id="q"></div>
+<div id="ansBox" class="hidden">
+<div class="label" style="margin-top:12px">ANSWER</div>
+<div class="ans" id="a"></div>
+</div>
+<button id="showBtn" style="width:100%;margin-top:16px">答えを見る</button>
+<div id="judge" class="row hidden">
+<button class="ok" id="okBtn">⭕ 覚えた</button>
+<button class="ng" id="ngBtn">🔁 まだ</button>
+</div>
+<div class="keys">⌨ スペース：答えを見る ／ ←：覚えた ／ →：まだ</div>
+<div style="text-align:right;margin-top:10px"><button class="small" id="quit">やめる</button></div>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>▶ 結果</h2>
+<div class="big"><span id="score"></span></div>
+<div id="missBox" class="hidden">
+<div style="color:#fa0">まだ覚えていない単語：</div>
+<ul class="miss" id="missList"></ul>
+</div>
+<div id="perfect" class="hidden" style="text-align:center;color:#3f8;font-size:20px;margin:10px 0">ぜんぶ覚えた！すばらしい！</div>
+<div class="row">
+<button id="retryMiss" class="ng">「まだ」だけやり直す</button>
+<button id="again">同じ範囲でもう一回</button>
+</div>
+<button id="toMenu" style="width:100%;margin-top:12px">メニューにもどる</button>
+</section>
+</main>
+
+<footer>
+<div class="panel">
+<h3>AIが考えて足したところ</h3>
+<ul>
+<li>注文書に操作の説明がなかったので、「答えを見る」→「覚えた／まだ」のボタンで進める形にし、1回10問と、最後の結果画面を足しました。</li>
+<li>問題はAIが作った基本の単語です。テスト範囲とちがう場合や不安なときは、教科書で確かめてください。</li>
+<li>ボタンを押したときに短い音が鳴ります。</li>
+</ul>
+</div>
+</footer>
+
+<script>
+const DATA=[
+// 地理
+["地理","日本の国土面積は、およそ何万km²？","約38万km²"],
+["地理","日本でいちばん長い川は？","信濃川"],
+["地理","日本でいちばん大きい湖は？","琵琶湖（滋賀県）"],
+["地理","日本でいちばん高い山は？","富士山（3776m）"],
+["地理","六大陸のうち、いちばん面積が大きい大陸は？","ユーラシア大陸"],
+["地理","三大洋のうち、いちばん大きい海洋は？","太平洋"],
+["地理","世界でいちばん長い川は？","ナイル川（アフリカ）"],
+["地理","世界でいちばん高い山は？","エベレスト（チョモランマ）"],
+["地理","日本の標準時子午線は東経何度？","東経135度（兵庫県明石市を通る）"],
+["地理","日本の北のはしにある島は？","択捉島"],
+["地理","日本の西のはしにある島は？","与那国島"],
+["地理","日本の南のはしにある島は？","沖ノ鳥島"],
+["地理","日本の東のはしにある島は？","南鳥島"],
+["地理","夏と冬で、ふく向きが変わる風を何という？","季節風（モンスーン）"],
+["地理","日本の東の太平洋側を流れる寒流は？","親潮（千島海流）"],
+["地理","入り組んだ海岸で、三陸海岸に見られる地形は？","リアス海岸"],
+["地理","飛騨・木曽・赤石山脈をまとめて何という？","日本アルプス"],
+["地理","面積がいちばん大きい都道府県は？","北海道"],
+["地理","高知県や宮崎県で行われる、野菜の出荷を早める栽培方法は？","促成栽培"],
+["地理","愛知県を中心に自動車工業がさかんな工業地帯は？","中京工業地帯"],
+["地理","人口が減って、地域の暮らしが成り立ちにくくなる現象は？","過疎"],
+["地理","世界でいちばん人口が多い州は？","アジア州"],
+["地理","赤道を0度として、南北をそれぞれ90度に分けたものは？","緯度"],
+["地理","経度0度の本初子午線が通る、イギリスの都市は？","ロンドン（旧グリニッジ天文台）"],
+["地理","世界でいちばん面積が大きい国は？","ロシア連邦"],
+["地理","南アメリカ大陸を流れる、流域面積が世界最大の川は？","アマゾン川"],
+["地理","地中海沿岸で行われる、夏にオリーブやぶどう、冬に小麦を育てる農業は？","地中海式農業"],
+["地理","東南アジアの10か国が加盟する地域協力の組織は？","ASEAN（東南アジア諸国連合）"],
+["地理","夏に東北地方の太平洋側にふく、冷たく湿った北東の風は？","やませ"],
+["地理","都市の中心部の気温が、周りより高くなる現象は？","ヒートアイランド現象"],
+["地理","十勝平野などで行われる、同じ畑に年ごとにちがう作物を順番に作る方法は？","輪作"],
+["地理","2万5千分の1の地形図で、等高線（主曲線）は何mごとに引かれる？","10mごと"],
+["地理","人口がいちばん多い都道府県は？","東京都"],
+["地理", "地球の表面で、陸地と海洋の面積の割合はおよそ何対何？", "陸地3：海洋7"],
+["地理", "六大陸のうち、いちばん面積が小さい大陸は？", "オーストラリア大陸"],
+["地理", "三大洋は、太平洋・大西洋ともう1つは？", "インド洋"],
+["地理", "日本（東経135度）とイギリスのロンドン（経度0度）の時差は何時間？", "9時間（日本のほうが進んでいる）"],
+["地理", "赤道付近に広がる、一年中気温が高く雨が多い気候帯は？", "熱帯"],
+["地理", "北極や南極の付近に広がる、一年中寒さがきびしい気候帯は？", "寒帯"],
+["地理", "雨がとても少なく、砂漠や草原が広がる気候帯は？", "乾燥帯"],
+["地理", "熱帯の地域で、森林や草原を焼いた灰を肥料にして作物を育てる農業は？", "焼畑農業"],
+["地理", "イスラム教の聖地メッカがある国は？", "サウジアラビア"],
+["地理", "インドで最も多くの人が信仰している宗教は？", "ヒンドゥー教"],
+["地理", "中国で、外国の企業を招くために沿岸部に設けられた地区は？", "経済特区"],
+["地理", "ヨーロッパの多くの国が加盟する、ヨーロッパ連合の略称は？", "EU"],
+["地理", "アメリカで、北緯37度より南の、工業が発達した温暖な地域は？", "サンベルト"],
+["地理", "アメリカのサンフランシスコ近くにある、ICT（情報通信技術）産業が集まる地域は？", "シリコンバレー"],
+["地理", "特定の農産物や鉱産資源の輸出にたよる経済は？", "モノカルチャー経済"],
+["地理", "ブラジルで主に話されている言語は？", "ポルトガル語"],
+["地理", "オーストラリアの先住民は？", "アボリジニ（アボリジナルピープル）"],
+["地理", "日本で流域面積がいちばん広い川は？", "利根川"],
+["地理", "北海道を中心に古くから暮らしてきた先住民族は？", "アイヌ民族"],
+["地理", "日本の国土のうち、山地はおよそどれくらいをしめる？", "約4分の3"],
+["地理", "川が山地から平地に出るところに土砂がたまってできる、扇形の地形は？", "扇状地"],
+["地理", "川が海や湖に流れこむところに土砂がたまってできる、低く平らな地形は？", "三角州"],
+["地理", "海岸線から200海里までの範囲で、沿岸国が水産資源や鉱産資源を利用できる水域は？", "排他的経済水域"],
+["地理", "大都市の近くで、野菜や花などを新鮮なうちに出荷する農業は？", "近郊農業"],
+["地理", "夏でもすずしい高原の気候を利用して、レタスなどの出荷時期をおくらせる栽培は？", "抑制栽培"],
+["地理", "関東から九州北部まで、工業地帯・工業地域が帯のように連なる地域は？", "太平洋ベルト"],
+["地理", "火山の噴火でできた、大きなくぼ地は？", "カルデラ"],
+["地理", "地震・津波・洪水などで被害が出そうな場所や避難場所を示した地図は？", "ハザードマップ（防災マップ）"],
+["地理", "北海道の根釧台地などで行われている、乳牛を飼って牛乳や乳製品をつくる農業は？", "酪農"],
+["地理", "人口がいちばん少ない都道府県は？", "鳥取県"],
+// 歴史
+["歴史","縄文時代に使われた、縄目の模様がある土器は？","縄文土器"],
+["歴史","弥生時代に大陸から伝わった、食料を作る技術は？","稲作"],
+["歴史","3世紀、邪馬台国を治めた女王は？","卑弥呼"],
+["歴史","603年、聖徳太子が才能のある人を役人にするために定めた制度は？","冠位十二階"],
+["歴史","645年、中大兄皇子と中臣鎌足が始めた政治改革は？","大化の改新"],
+["歴史","710年、奈良につくられた都は？","平城京"],
+["歴史","794年、桓武天皇が移した都は？","平安京"],
+["歴史","「この世をばわが世とぞ思ふ」とうたった、摂関政治の中心人物は？","藤原道長"],
+["歴史","1192年に征夷大将軍になり、鎌倉幕府を開いた人物は？","源頼朝"],
+["歴史","鎌倉時代、元が2度せめてきた出来事を何という？","元寇（蒙古襲来）"],
+["歴史","1338年、室町幕府を開いた人物は？","足利尊氏"],
+["歴史","1467年に始まり、京都を焼け野原にした戦乱は？","応仁の乱"],
+["歴史","1543年、鉄砲が伝わった島は？","種子島"],
+["歴史","1549年、日本にキリスト教を伝えた宣教師は？","フランシスコ・ザビエル"],
+["歴史","織田信長が城下町で商業を活発にするために出した政策は？","楽市・楽座"],
+["歴史","豊臣秀吉が農民から武器を取り上げた政策は？","刀狩"],
+["歴史","1600年、徳川家康が勝った天下分け目の戦いは？","関ヶ原の戦い"],
+["歴史","江戸幕府で、大名が1年おきに江戸と領地を行き来する制度は？","参勤交代"],
+["歴史","1853年、黒船を率いて浦賀に来たアメリカの使節は？","ペリー"],
+["歴史","1889年に発布された、アジアで初めての近代的な憲法は？","大日本帝国憲法"],
+["歴史","1904年に始まり、日本とロシアが戦った戦争は？","日露戦争"],
+["歴史","1945年、日本が受け入れて戦争が終わった宣言は？","ポツダム宣言"],
+["歴史","奈良時代、聖武天皇が東大寺に造らせた大きな仏像は？","大仏（盧舎那仏）"],
+["歴史","平安時代に紫式部が書いた長編の物語は？","源氏物語"],
+["歴史","1232年、北条泰時が定めた武士のための法律は？","御成敗式目（貞永式目）"],
+["歴史","江戸幕府の8代将軍・徳川吉宗が行った改革は？","享保の改革"],
+["歴史","江戸幕府が、キリスト教の禁止と貿易の統制のために、外国との交流を制限した体制は？","鎖国"],
+["歴史","江戸時代の終わりから明治時代の初めにかけての、近代国家をつくる一連の改革は？","明治維新"],
+["歴史","1873年、土地の値段（地価）を基準に、税を現金で納めさせた改革は？","地租改正"],
+["歴史","1894年に始まった、日本と清の戦争は？","日清戦争"],
+["歴史","1914年に始まった、ヨーロッパを中心とする世界規模の戦争は？","第一次世界大戦"],
+["歴史","1925年、満25歳以上のすべての男子に選挙権を認めた法律は？","普通選挙法"],
+["歴史","1951年、日本が独立を回復するために48か国と結んだ条約は？","サンフランシスコ平和条約"],
+["歴史","1964年、アジアで初めて東京で開かれた国際的なスポーツ大会は？","東京オリンピック・パラリンピック"],
+["歴史", "打製石器を使い、狩りや採集をして暮らしていた時代は？", "旧石器時代"],
+["歴史", "青森県にある、縄文時代の大きな集落の遺跡は？", "三内丸山遺跡"],
+["歴史", "佐賀県にある、まわりを堀で囲んだ弥生時代の集落の遺跡は？", "吉野ヶ里遺跡"],
+["歴史", "大阪府堺市にある、日本最大の前方後円墳は？", "大仙古墳（大山古墳）"],
+["歴史", "聖徳太子が、役人の心構えを示したきまりは？", "十七条の憲法"],
+["歴史", "701年に完成した、律と令による国の基本の法律は？", "大宝律令"],
+["歴史", "743年、新しく開墾した土地をいつまでも自分のものにしてよいと認めた法は？", "墾田永年私財法"],
+["歴史", "天皇から農民まで、さまざまな人の歌を集めた、奈良時代の和歌集は？", "万葉集"],
+["歴史", "平安時代に清少納言が書いた随筆は？", "枕草子"],
+["歴史", "天皇が位をゆずって上皇となったあとも行った政治は？", "院政"],
+["歴史", "1167年、武士として初めて太政大臣になったのは？", "平清盛"],
+["歴史", "1221年、後鳥羽上皇が鎌倉幕府をたおそうとして起こした乱は？", "承久の乱"],
+["歴史", "鎌倉幕府で、将軍を補佐した北条氏の役職は？", "執権"],
+["歴史", "1334年に後醍醐天皇が始めた、天皇中心の政治は？", "建武の新政"],
+["歴史", "室町幕府の3代将軍で、京都の北山に金閣を建てたのは？", "足利義満"],
+["歴史", "室町幕府の8代将軍・足利義政が、京都の東山に建てた建物は？", "銀閣"],
+["歴史", "1590年に全国統一をなしとげたのは？", "豊臣秀吉"],
+["歴史", "1603年に征夷大将軍となり、江戸幕府を開いたのは？", "徳川家康"],
+["歴史", "江戸幕府が大名を取りしまるために定めたきまりは？", "武家諸法度"],
+["歴史", "1637年に九州で起こった、キリスト教徒を中心とする一揆は？", "島原・天草一揆"],
+["歴史", "江戸時代、オランダとの貿易が行われた、長崎の人工の島は？", "出島"],
+["歴史", "老中・松平定信が行った改革は？", "寛政の改革"],
+["歴史", "老中・水野忠邦が行った改革は？", "天保の改革"],
+["歴史", "1867年、15代将軍・徳川慶喜が政権を朝廷に返したことは？", "大政奉還"],
+["歴史", "1868年に出された、明治政府の新しい政治の方針は？", "五箇条の御誓文"],
+["歴史", "1871年、藩を廃止して府と県を置いたことは？", "廃藩置県"],
+["歴史", "1929年にアメリカから始まり、世界中に広がった不景気は？", "世界恐慌"],
+["歴史", "1945年、世界の平和を守るためにつくられた国際組織は？", "国際連合"],
+["歴史", "1956年、日本の国際連合加盟のきっかけとなった、ソ連との宣言は？", "日ソ共同宣言"],
+["歴史", "1972年にアメリカから日本に返還された県は？", "沖縄県"],
+// 公民
+["公民","日本国憲法の三大原則は？","国民主権・基本的人権の尊重・平和主義"],
+["公民","日本国憲法が施行された日は？","1947年5月3日（憲法記念日）"],
+["公民","国の権力を3つに分けるしくみを何という？","三権分立"],
+["公民","三権分立の3つの権力は？","立法（国会）・行政（内閣）・司法（裁判所）"],
+["公民","国会は国の政治でどんな機関と憲法に書かれている？","国権の最高機関で、唯一の立法機関"],
+["公民","内閣のトップは？","内閣総理大臣（首相）"],
+["公民","1つの事件で、3回まで裁判を受けられる制度は？","三審制"],
+["公民","選挙で投票できるのは何歳以上？","満18歳以上"],
+["公民","戦争の放棄を定めた憲法の条文は？","第9条"],
+["公民","「健康で文化的な最低限度の生活」を送る権利は？","生存権（社会権の1つ）"],
+["公民","商品の値段が、需要と供給のつり合いで決まるときの価格は？","均衡価格"],
+["公民","お札を発行する、日本の中央銀行は？","日本銀行"],
+["公民","社会保障の4つの柱は？","社会保険・公的扶助・社会福祉・公衆衛生"],
+["公民","物価が持続的に上がり続ける現象は？","インフレーション（インフレ）"],
+["公民","国際連合の本部がある都市は？","ニューヨーク"],
+["公民","国際連合で、5か国の常任理事国がいる機関は？","安全保障理事会"],
+["公民","株式会社で、出資して株を持つ人を何という？","株主"],
+["公民","訪問販売などで、一定期間内なら契約を取り消せる制度は？","クーリング・オフ"],
+["公民","2015年に国連で採択された、持続可能な開発のための目標は？","SDGs"],
+["公民","国会が衆議院と参議院の2つの議院からなるしくみは？","二院制（両院制）"],
+["公民","衆議院議員の任期は何年？","4年（解散がある）"],
+["公民","参議院議員の任期は何年？","6年（3年ごとに半数を改選）"],
+["公民","最高裁判所の裁判官がふさわしいかを、国民が投票で審査する制度は？","国民審査"],
+["公民","国民が裁判官といっしょに、重大な刑事裁判に参加する制度は？","裁判員制度"],
+["公民","都道府県知事や市町村長の任期は何年？","4年"],
+["公民","私生活をみだりに公開されない権利は？","プライバシーの権利"],
+["公民","働く人が労働組合をつくることができる権利は？","団結権"],
+["公民","製品の欠陥で被害を受けたとき、製造した企業に責任を負わせる法律は？","製造物責任法（PL法）"],
+["公民","国や地方公共団体が、税金などで収入を得て支出する経済活動は？","財政"],
+["公民","1948年に国連で採択された、人権の共通の基準を示した宣言は？","世界人権宣言"],
+["公民","国民が納める税金のうち、納める人と負担する人が同じ税は？","直接税（所得税など）"],
+["公民", "日本国憲法で、天皇は日本国と日本国民統合の何と定められている？", "象徴"],
+["公民", "憲法改正を国会が発議するために必要な、各議院の賛成は？", "総議員の3分の2以上"],
+["公民", "国会の発議のあと、憲法改正について国民が賛否を投票することは？", "国民投票"],
+["公民", "精神の自由・身体の自由・経済活動の自由をまとめて何という？", "自由権"],
+["公民", "選挙で、だれに投票したかを知られないようにする原則は？", "秘密選挙"],
+["公民", "1つの選挙区から1人の代表を選ぶ選挙制度は？", "小選挙区制"],
+["公民", "政党の得票数に応じて議席を配分する選挙制度は？", "比例代表制"],
+["公民", "内閣が国会の信任にもとづいて成り立ち、国会に対して責任を負うしくみは？", "議院内閣制"],
+["公民", "予算を先に審議するのは、衆議院と参議院のどちら？", "衆議院"],
+["公民", "衆議院が「内閣を信任しない」と意思を示す決議は？", "内閣不信任決議"],
+["公民", "法律などが憲法に違反していないかを、裁判所が判断する権限は？", "違憲審査権"],
+["公民", "違憲審査の最終的な決定権をもつことから、最高裁判所は何とよばれる？", "憲法の番人"],
+["公民", "罪をおかした疑いのある人について、有罪か無罪かを決める裁判は？", "刑事裁判"],
+["公民", "お金の貸し借りなど、個人や企業の間の争いを解決する裁判は？", "民事裁判"],
+["公民", "地方公共団体が、法律の範囲内で独自に定めるきまりは？", "条例"],
+["公民", "住民が身近な政治に参加して民主主義を学べることから、地方自治は何とよばれる？", "民主主義の学校"],
+["公民", "住民が条例の制定や首長の解職などを求めることができる権利は？", "直接請求権"],
+["公民", "地方公共団体の間の財政の格差をならすため、国から配られるお金は？", "地方交付税交付金"],
+["公民", "需要量が供給量を上回ると、価格は一般にどうなる？", "上がる"],
+["公民", "独占禁止法にもとづいて、企業の競争を見守る機関は？", "公正取引委員会"],
+["公民", "物価が下がり続ける現象は？", "デフレーション（デフレ）"],
+["公民", "日本銀行が、景気や物価を安定させるために行う政策は？", "金融政策"],
+["公民", "税金を納める人と負担する人がちがう税は？", "間接税（消費税など）"],
+["公民", "所得が多い人ほど、高い税率がかかるしくみは？", "累進課税"],
+["公民", "労働時間や賃金など、働く条件の最低基準を定めた法律は？", "労働基準法"],
+["公民", "1ドル＝150円が1ドル＝100円になるように、円の価値が外国の通貨に対して高くなることは？", "円高"],
+["公民", "2015年に採択された、地球温暖化を防ぐための国際的な枠組みは？", "パリ協定"],
+["公民", "政府が発展途上国に行う、資金や技術の援助の略称は？", "ODA（政府開発援助）"],
+["公民", "国の主権がおよぶ範囲で、領土・領海・領空をまとめて何という？", "領域"],
+["公民", "国家の三つの要素は、領域・国民ともう1つは？", "主権"]
+];
+
+const $=id=>document.getElementById(id);
+let mode="",queue=[],idx=0,okCount=0,missed=[],lastSet=[];
+let ctx=null,combo=0,typing=null;
+// 覚えた記録（問題文ごとに「覚えた」回数）。この端末の中だけに保存
+const KEY="vibe-A14-shakai-v1";let MEM={};
+try{MEM=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){MEM={}}
+function saveMem(){try{localStorage.setItem(KEY,JSON.stringify(MEM))}catch(e){}}
+function mastered(list){return list.filter(d=>(MEM[d[1]]||0)>0).length}
+function menuStats(){
+  document.querySelectorAll("#menu button").forEach(b=>{
+    const m=b.dataset.m,pool=m==="all"?DATA:DATA.filter(d=>d[0]===m),n=mastered(pool),p=Math.round(n/pool.length*100);
+    let st=b.querySelector(".stat");if(!st){st=document.createElement("span");st.className="stat";b.appendChild(st);}
+    st.innerHTML="覚えた "+n+" / "+pool.length+"（"+p+"%）<span class=\"meter\"><i style=\"width:"+p+"%\"></i></span>";
+  });
+}
+const GLY="アイウエオカキクケコサシスセソ01#$%&@";
+function typeText(el,text){
+  clearInterval(typing);el.classList.remove("done");let i=0;el.textContent="";
+  typing=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length){clearInterval(typing);el.textContent=text;el.classList.add("done")}},18);
+}
+function decode(el,text){
+  let t=0;const iv=setInterval(()=>{t++;el.textContent=text.split("").map((c,k)=>k<t*2||c===" "?c:GLY[Math.floor(Math.random()*GLY.length)]).join("");
+    if(t*2>=text.length){clearInterval(iv);el.textContent=text}},28);
+}
+function beep(f,d,t){
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=t||"square";o.frequency.value=f;
+    g.gain.setValueAtTime(.06,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);
+    o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+d);
+  }catch(e){}
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){["menu","card","result"].forEach(s=>$(s).classList.toggle("hidden",s!==id));if(id==="menu")menuStats();}
+
+function start(m){
+  mode=m;
+  const pool=m==="all"?DATA:DATA.filter(d=>d[0]===m);
+  begin(shuffle(pool).slice(0,10));
+}
+function begin(list){
+  lastSet=list;queue=list;idx=0;okCount=0;missed=[];combo=0;$("combo").textContent="";
+  $("modeName").textContent=mode==="all"?"ごちゃまぜ":mode;
+  show("card");showQ();
+}
+function showQ(){
+  const d=queue[idx];
+  $("field").textContent=d[0];
+  typeText($("q"),d[1]);
+  $("a").textContent="";
+  $("ansBox").classList.add("hidden");
+  $("judge").classList.add("hidden");
+  $("showBtn").classList.remove("hidden");
+  $("count").textContent=(idx+1)+" / "+queue.length;
+  $("prog").style.width=(idx/queue.length*100)+"%";
+}
+function reveal(){
+  $("ansBox").classList.remove("hidden");
+  $("judge").classList.remove("hidden");
+  $("showBtn").classList.add("hidden");
+  decode($("a"),queue[idx][2]);
+  beep(660,.12);
+}
+function judge(ok){
+  if(ok){okCount++;combo++;MEM[queue[idx][1]]=(MEM[queue[idx][1]]||0)+1;beep(880,.15,"sine");}
+  else{combo=0;missed.push(queue[idx]);beep(220,.2,"sawtooth");}
+  saveMem();
+  $("combo").textContent=combo>=3?"COMBO ×"+combo:"";
+  idx++;
+  if(idx>=queue.length)finish();else showQ();
+}
+function finish(){
+  $("prog").style.width="100%";
+  $("score").textContent=okCount+" / "+queue.length+" 覚えた";
+  const has=missed.length>0;
+  $("missBox").classList.toggle("hidden",!has);
+  $("perfect").classList.toggle("hidden",has);
+  $("retryMiss").classList.toggle("hidden",!has);
+  $("missList").innerHTML="";
+  missed.forEach(d=>{
+    const li=document.createElement("li");
+    li.textContent=d[1]+" → "+d[2];
+    $("missList").appendChild(li);
+  });
+  show("result");
+  beep(523,.12,"sine");setTimeout(()=>beep(784,.2,"sine"),130);
+}
+
+document.querySelectorAll("#menu button").forEach(b=>b.onclick=()=>{beep(520,.1);start(b.dataset.m);});
+$("showBtn").onclick=reveal;
+$("okBtn").onclick=()=>judge(true);
+$("ngBtn").onclick=()=>judge(false);
+$("quit").onclick=()=>show("menu");
+$("toMenu").onclick=()=>show("menu");
+$("again").onclick=()=>start(mode);
+$("retryMiss").onclick=()=>begin(shuffle(missed));
+document.addEventListener("keydown",e=>{
+  if($("card").classList.contains("hidden"))return;
+  if(e.key===" "&&!$("showBtn").classList.contains("hidden")){e.preventDefault();reveal();}
+  else if(!$("judge").classList.contains("hidden")){if(e.key==="ArrowLeft")judge(true);else if(e.key==="ArrowRight")judge(false);}
+});
+menuStats();
+// うしろで流れる文字の雨
+(function(){const cv=$("rain"),c=cv.getContext("2d");let cols=[];
+  function fit(){cv.width=innerWidth;cv.height=innerHeight;cols=Array(Math.ceil(cv.width/16)).fill(0).map(()=>Math.random()*cv.height/16)}
+  fit();addEventListener("resize",fit);
+  setInterval(()=>{c.fillStyle="rgba(5,8,22,.18)";c.fillRect(0,0,cv.width,cv.height);c.font="15px monospace";
+    cols.forEach((y,i)=>{c.fillStyle=Math.random()<.04?"#f0f":"#0ff";c.fillText(GLY[Math.floor(Math.random()*GLY.length)],i*16,y*16);
+      cols[i]=y*16>cv.height&&Math.random()>.975?0:y+1})},70);
+})();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather・Time・Alarm</title>
+<style>
+*{box-sizing:border-box}
+:root{--fg:#fffbe0;--sh:0 2px 6px rgba(0,60,120,.6);--font:"Meiryo","メイリオ","Hiragino Sans",sans-serif;--fw:800;--card:rgba(0,0,0,.22);--bg1:#2b8be0;--bg2:#8fd3ff;--btn:rgba(255,255,255,.25);--btnfg:var(--fg)}
+body[data-w="cloudy"]{--fg:#f4f6f9;--sh:0 2px 5px rgba(40,50,60,.7);--bg1:#6f7b88;--bg2:#b9c1cb;--card:rgba(0,0,0,.2)}
+body[data-w="rain"]{--fg:#dff1ff;--sh:0 2px 6px rgba(0,10,30,.8);--font:"Yu Mincho","游明朝","Hiragino Mincho ProN",serif;--fw:700;--bg1:#222f42;--bg2:#4c6580;--card:rgba(0,10,30,.35)}
+body[data-w="thunder"]{--fg:#ffe96b;--sh:0 0 10px rgba(255,220,0,.6),0 2px 4px #000;--font:"Impact","Arial Black","Yu Gothic",sans-serif;--fw:900;--bg1:#0f0d1a;--bg2:#2e2a45;--card:rgba(0,0,0,.45)}
+body[data-w="snow"]{--fg:#17375a;--sh:0 0 8px #fff,0 0 3px #fff;--font:"Yu Gothic","游ゴシック","Hiragino Sans",sans-serif;--fw:600;--bg1:#9fb4cc;--bg2:#e8f0f8;--card:rgba(255,255,255,.55);--btn:rgba(255,255,255,.7)}
+body[data-night="1"][data-w="sunny"]{--bg1:#0b1a3a;--bg2:#2a4c86;--fg:#fff6c8}
+html,body{margin:0}
+body{min-height:100vh;font-family:var(--font);font-weight:var(--fw);color:var(--fg);text-shadow:var(--sh);background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;font-size:18px;transition:background .8s}
+h1{margin:0;padding:14px 16px 4px;font-size:clamp(24px,5vw,40px);text-align:center;letter-spacing:.05em}
+.place{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 10px 6px;font-size:16px}
+.place select{font:inherit;font-weight:700;border-radius:12px;padding:6px 10px;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.9);color:#123;text-shadow:none}
+main{max-width:1100px;margin:0 auto;padding:8px 12px 80px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;position:relative;z-index:6}
+.card{background:var(--card);border-radius:20px;padding:16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.card h2{margin:0 0 10px;font-size:1.15rem}
+.top{display:grid;gap:14px;grid-template-columns:1fr}
+.top>*{min-width:0}
+@media(min-width:860px){.top{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.top #clock{font-size:clamp(48px,8.5vw,120px)}}
+#date{font-size:clamp(20px,4vw,32px)}
+#clock{font-size:clamp(56px,15vw,170px);white-space:nowrap;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0}
+#wmain{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#wicon{font-size:clamp(70px,14vw,140px);line-height:1;text-shadow:none}
+#wname{font-size:clamp(44px,10vw,100px);line-height:1.05}
+#temp{font-size:clamp(40px,9vw,84px);line-height:1;margin-left:auto;font-variant-numeric:tabular-nums}
+#temp small{font-size:.35em;display:block;text-align:right}
+#wmsg{font-size:clamp(18px,3vw,26px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stats div{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 8px;font-size:14px;text-align:center}
+.stats b{display:block;font-size:22px}
+.adv{margin-top:10px;font-size:15px;background:rgba(255,215,0,.25);border:2px solid rgba(255,215,0,.8);border-radius:12px;padding:6px 10px;display:none}
+.hours{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.hours div{flex:none;min-width:64px;text-align:center;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 4px;font-size:14px}
+.hours .ic{font-size:28px;text-shadow:none;display:block}
+.hours b{font-size:18px}
+.hours .pp{font-size:12px;opacity:.9}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.days div{text-align:center;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 2px;font-size:13px}
+.days .ic{font-size:26px;text-shadow:none;display:block}
+.days .hi{color:#ffb4a8}.days .lo{color:#a8d8ff}
+body[data-w="snow"] .days .hi{color:#b3261e}body[data-w="snow"] .days .lo{color:#1d5fae}
+button,input{font:inherit;color:inherit}
+button{background:var(--btn);color:var(--fg);text-shadow:var(--sh);border:2px solid rgba(255,255,255,.5);border-radius:14px;min-height:46px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button[aria-pressed="true"]{outline:4px solid #ffd400;background:rgba(255,255,255,.45)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg button{min-height:38px;font-size:15px}
+.map{position:relative;width:100%;height:300px;overflow:hidden;border-radius:14px;background:#0b1a2a}
+.map img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none}
+.map .pin{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#ff3b3b;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:ping 1.6s infinite;z-index:2}
+@keyframes ping{70%{box-shadow:0 0 0 16px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+.map .lab{position:absolute;left:50%;top:50%;transform:translate(14px,-30px);background:rgba(0,0,0,.6);color:#fff;text-shadow:none;font-size:13px;padding:2px 8px;border-radius:8px;z-index:2;white-space:nowrap}
+.map .cap{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;text-shadow:none;font-size:11px;font-weight:400;padding:2px 6px;border-radius:6px;z-index:2}
+.note{font-size:.85rem;font-weight:400}
+#regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+#regions button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:1rem;padding:8px 4px}
+#regions .ic{font-size:2.2rem;line-height:1.15;text-shadow:none}
+#regions .tp{font-size:.95rem}
+#regions .tp i{font-style:normal;opacity:.8;font-size:.85rem}
+input[type=time]{background:rgba(255,255,255,.9);color:#111;text-shadow:none;border-radius:12px;border:2px solid #fff;min-height:54px;padding:4px 10px;font-size:1.8rem}
+#astat{font-size:1.2rem}
+#emg,#real{display:none;background:rgba(255,255,255,.96);color:#d00000;text-shadow:none;border:8px solid #d00000;border-radius:18px;padding:16px;animation:blink 1s infinite;position:relative;z-index:6}
+#emg h2,#real h2{margin:0 0 8px;font-size:clamp(32px,8vw,72px);color:#d00000}
+#emg p,#real p{margin:6px 0;font-size:clamp(20px,4vw,34px);font-weight:900;color:#d00000}
+#emg .tag,#real .tag{font-size:1rem;font-weight:700}
+#real .warns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#real .warns span{background:#d00000;color:#fff;border-radius:10px;padding:4px 12px;font-size:clamp(20px,4vw,30px)}
+@keyframes blink{50%{background:#ffe3e3}}
+.quake{font-size:16px}
+.quake b{font-size:20px}
+.quake .sc{display:inline-block;min-width:2.4em;text-align:center;border-radius:8px;background:#fff;color:#123;text-shadow:none;padding:0 6px;margin-left:6px}
+#ringov{display:none;position:fixed;inset:0;z-index:50;background:rgba(10,20,60,.93);color:#fff;text-shadow:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;padding:20px}
+#ringov.on{display:flex}
+#ringov .big{font-size:clamp(40px,10vw,100px);animation:blink2 .8s infinite}
+#ringov .t{font-size:clamp(60px,18vw,180px);font-weight:900}
+#ringov button{font-size:clamp(28px,6vw,48px);padding:20px 50px;background:#ffd400;color:#000;text-shadow:none;border-color:#fff}
+@keyframes blink2{50%{opacity:.35}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.src{font-size:12px;font-weight:400;opacity:.9}
+.add h2{font-size:1.1rem}
+.add ul{margin:0;padding-left:1.3em;font-weight:400;font-size:.95rem}
+.add li{margin:4px 0}
+</style>
+</head>
+<body data-w="sunny">
+<h1>Weather・Time・Alarm</h1>
+<div class="place">📍
+  <select id="city" aria-label="場所"></select>
+  <button id="geo" style="min-height:38px;font-size:15px">現在地をつかう</button>
+  <span id="upd" class="src"></span>
+</div>
+<main>
+  <section id="real" aria-live="assertive"></section>
+  <section id="emg" aria-live="assertive"></section>
+
+  <div class="top">
+    <section class="card">
+      <div id="date"></div>
+      <div id="clock">00:00:00</div>
+      <div id="wmain">
+        <div id="wicon">☀️</div>
+        <div>
+          <div id="wname">晴れ</div>
+          <div id="wmsg"></div>
+        </div>
+        <div id="temp">--°<small id="hilo"></small></div>
+      </div>
+      <div class="stats">
+        <div>体感<b id="feel">--</b></div>
+        <div>しつ度<b id="hum">--</b></div>
+        <div>風<b id="wind">--</b></div>
+        <div>雨の確率<b id="pop">--</b></div>
+      </div>
+      <div class="adv" id="adv"></div>
+    </section>
+
+    <section class="card">
+      <h2>🛰️ 現在地を上から見る</h2>
+      <div class="row seg" style="margin-bottom:8px">
+        <button id="lyCloud" aria-pressed="true">☁️ ひまわり（雲）</button>
+        <button id="lyPhoto" aria-pressed="false">🏙 空から見た地面</button>
+        <button id="zIn" aria-label="近づく">＋</button><button id="zOut" aria-label="はなれる">−</button>
+      </div>
+      <div class="map" id="map"></div>
+      <div class="note" id="mapnote"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>🕒 これから12時間</h2>
+    <div class="hours" id="hours"></div>
+    <div class="days" id="days"></div>
+  </section>
+
+  <section class="card">
+    <h2>🗾 全国の天気（タップするとその場所を表示）</h2>
+    <div id="regions"></div>
+  </section>
+
+  <section class="card">
+    <h2>🌏 最新の地震情報</h2>
+    <div class="quake" id="quake">読みこみ中…</div>
+  </section>
+
+  <section class="card">
+    <h2>⏰ アラーム（毎日・止めるまで5分おきに鳴る）</h2>
+    <div class="row">
+      <input type="time" id="atime" value="07:00">
+      <button id="aset">セットする</button>
+      <button id="aoff">解除する</button>
+      <button id="atest">音をためす</button>
+    </div>
+    <p id="astat"></p>
+    <div class="note">音は大きくなったり小さくなったりします。アラームを使うときは、このページを開いたままにしてください。</div>
+  </section>
+
+  <section class="card">
+    <h2>🎨 天気の見た目をためす</h2>
+    <div class="row" id="wbtns"></div>
+    <div class="note" style="margin-top:6px">ボタンで見た目だけ変わります。「本物にもどす」で、いまの本当の天気にもどります。</div>
+  </section>
+
+  <section class="card">
+    <h2>🚨 緊急情報の表示れんしゅう（本物ではありません）</h2>
+    <div class="row">
+      <button id="e1">強風警報を出す</button>
+      <button id="e2">地震警報を出す</button>
+      <button id="e0">表示を消す</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="src">データ：天気 Open-Meteo（気象庁などのモデル）／警報・注意報 気象庁／地震 P2P地震情報（気象庁の発表）／雲の画像 気象庁 ひまわり／地面の写真 国土地理院「地理院タイル」。ネットにつながっているときだけ本物の情報が出ます。大事なときは気象庁のサイトやテレビ・ラジオでも確かめてください。</div>
+  </section>
+
+  <section class="card add">
+    <h2>AIが考えて足したところ</h2>
+    <ul>
+      <li>本物の天気・警報・注意報・地震・衛星画像（ひまわり）は、ネット（Open-Meteo・気象庁など）から取ります。ネットにつながらないときは表示されません。天気を自分で選ぶボタンは「天気の見た目をためす」として残しました。</li>
+      <li>全国の天気は9つの地域の本物の天気を表示し、タップするとその場所に切りかわります。緊急情報は本物の警報・地震を自動で出すほか、見た目を確かめる「れんしゅう表示」も残しました。</li>
+      <li>アラームは毎日同じ時刻に鳴り、ページを開いている間だけ動きます。止めるボタンを押すまで5分おきに20秒ずつ鳴ります。</li>
+    </ul>
+  </section>
+</main>
+
+<canvas id="fx"></canvas>
+
+<div id="ringov" role="alertdialog">
+  <div class="big">⏰ アラーム ⏰</div>
+  <div class="t" id="rt">00:00</div>
+  <div>止めるまで5分おきにまた鳴ります</div>
+  <button id="rstop">止める</button>
+</div>
+
+<script>
+(function(){
+var W={
+  sunny:{n:'晴れ',i:'☀️',m:'空が明るく、お出かけ日和です。'},
+  cloudy:{n:'くもり',i:'☁️',m:'雲が多めです。'},
+  rain:{n:'雨',i:'🌧️',m:'雨がふっています。かさを持っていこう。'},
+  thunder:{n:'雷',i:'⛈️',m:'雷が鳴っています。外は危ないので建物の中へ。'},
+  snow:{n:'雪',i:'❄️',m:'雪がつもっています。足元に注意。'}
+};
+var KEYS=['sunny','cloudy','rain','thunder','snow'];
+// 場所の一覧：[名前, 緯度, 経度, 気象庁の予報区コード]
+var CITIES=[['札幌',43.06,141.35,'016000'],['函館',41.77,140.73,'017000'],['旭川',43.77,142.37,'012000'],['室蘭',42.32,140.97,'015000'],['登別',42.41,141.11,'015000'],['釧路',42.98,144.38,'014100'],['帯広',42.92,143.2,'014030'],['網走',44.02,144.27,'013000'],['稚内',45.42,141.67,'011000'],
+ ['青森',40.82,140.74,'020000'],['盛岡',39.7,141.15,'030000'],['仙台',38.27,140.87,'040000'],['秋田',39.72,140.1,'050000'],['山形',38.24,140.36,'060000'],['福島',37.75,140.47,'070000'],
+ ['水戸',36.34,140.45,'080000'],['宇都宮',36.56,139.88,'090000'],['前橋',36.39,139.06,'100000'],['さいたま',35.86,139.65,'110000'],['千葉',35.6,140.12,'120000'],['東京',35.69,139.69,'130000'],['横浜',35.45,139.64,'140000'],
+ ['新潟',37.9,139.02,'150000'],['富山',36.7,137.21,'160000'],['金沢',36.59,136.63,'170000'],['福井',36.07,136.22,'180000'],['甲府',35.66,138.57,'190000'],['長野',36.65,138.18,'200000'],['岐阜',35.42,136.76,'210000'],['静岡',34.98,138.38,'220000'],['名古屋',35.18,136.91,'230000'],
+ ['津',34.73,136.51,'240000'],['大津',35.0,135.87,'250000'],['京都',35.02,135.76,'260000'],['大阪',34.69,135.5,'270000'],['神戸',34.69,135.18,'280000'],['奈良',34.69,135.83,'290000'],['和歌山',34.23,135.17,'300000'],
+ ['鳥取',35.5,134.24,'310000'],['松江',35.47,133.05,'320000'],['岡山',34.66,133.93,'330000'],['広島',34.4,132.46,'340000'],['山口',34.19,131.47,'350000'],
+ ['徳島',34.07,134.56,'360000'],['高松',34.34,134.04,'370000'],['松山',33.84,132.77,'380000'],['高知',33.56,133.53,'390000'],
+ ['福岡',33.61,130.42,'400000'],['佐賀',33.25,130.3,'410000'],['長崎',32.74,129.87,'420000'],['熊本',32.79,130.74,'430000'],['大分',33.24,131.61,'440000'],['宮崎',31.91,131.42,'450000'],['鹿児島',31.56,130.56,'460100'],['那覇',26.21,127.68,'471000']];
+var REG=[['北海道','札幌'],['東北','仙台'],['関東','東京'],['中部','名古屋'],['近畿','大阪'],['中国','広島'],['四国','高松'],['九州','福岡'],['沖縄','那覇']];
+var S={w:'sunny',city:'登別',geo:null,a:{time:'07:00',on:false,last:''}};
+try{var d=JSON.parse(localStorage.getItem('vibe-A2-wta_v2')||'null');if(d){if(d.city)S.city=d.city;if(d.geo)S.geo=d.geo;if(d.a)S.a=Object.assign(S.a,d.a);}}catch(e){}
+function save(){try{localStorage.setItem('vibe-A2-wta_v2',JSON.stringify({city:S.city,geo:S.geo,a:S.a}));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function pad(n){return (n<10?'0':'')+n}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var real='sunny',override=null;
+
+/* ---------- 場所 ---------- */
+CITIES.forEach(function(c){var o=document.createElement('option');o.value=c[0];o.textContent=c[0];$('city').appendChild(o);});
+function cityByName(n){for(var i=0;i<CITIES.length;i++)if(CITIES[i][0]===n)return CITIES[i];return CITIES.filter(function(c){return c[0]==='登別';})[0];}
+function nearest(lat,lon){var b=null,bd=1e9;CITIES.forEach(function(c){var d=(c[1]-lat)*(c[1]-lat)+(c[2]-lon)*(c[2]-lon);if(d<bd){bd=d;b=c;}});return b;}
+function loc(){ // いま見ている場所 {name,lat,lon,office}
+  if(S.geo){var n=nearest(S.geo.lat,S.geo.lon);return {name:'現在地（'+n[0]+'の近く）',lat:S.geo.lat,lon:S.geo.lon,office:n[3]};}
+  var c=cityByName(S.city);return {name:c[0],lat:c[1],lon:c[2],office:c[3]};
+}
+$('city').onchange=function(){S.city=this.value;S.geo=null;save();refreshAll();};
+$('geo').onclick=function(){
+  if(!navigator.geolocation){alert('この端末では現在地が使えません');return;}
+  $('geo').textContent='さがしています…';
+  navigator.geolocation.getCurrentPosition(function(p){
+    S.geo={lat:Math.round(p.coords.latitude*100)/100,lon:Math.round(p.coords.longitude*100)/100};save();$('geo').textContent='現在地をつかう';refreshAll();
+  },function(){$('geo').textContent='現在地をつかう';alert('現在地がわかりませんでした。リストから場所をえらんでください。');},{timeout:10000});
+};
+
+/* ---------- 天気コード → 見た目 ---------- */
+function kind(code){
+  if(code>=95)return 'thunder';
+  if((code>=71&&code<=77)||code===85||code===86)return 'snow';
+  if((code>=51&&code<=67)||(code>=80&&code<=82))return 'rain';
+  if(code===0||code===1)return 'sunny';
+  return 'cloudy';
+}
+var CODEJ={0:'快晴',1:'晴れ',2:'晴れときどきくもり',3:'くもり',45:'霧',48:'霧',51:'弱い霧雨',53:'霧雨',55:'強い霧雨',56:'着氷性の霧雨',57:'着氷性の霧雨',61:'弱い雨',63:'雨',65:'強い雨',66:'着氷性の雨',67:'着氷性の雨',71:'弱い雪',73:'雪',75:'強い雪',77:'あられ',80:'にわか雨',81:'にわか雨',82:'激しいにわか雨',85:'にわか雪',86:'強いにわか雪',95:'雷雨',96:'ひょうをともなう雷雨',99:'ひょうをともなう雷雨'};
+function icon(code,night){var k=kind(code);if(k==='sunny'&&night)return '🌙';if(code===2)return night?'☁️':'⛅';if(code===45||code===48)return '🌫️';return W[k].i;}
+function windDir(d){return ['北','北東','東','南東','南','南西','西','北西'][Math.round(d/45)%8];}
+
+/* ---------- 天気（Open-Meteo） ---------- */
+var lastWx=null;
+function loadWeather(){
+  var L=loc();
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+
+    '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,is_day'+
+    '&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max'+
+    '&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=7';
+  fetch(u).then(function(r){return r.json();}).then(function(j){
+    lastWx=j;var c=j.current;
+    real=kind(c.weather_code);applyW();
+    var night=!c.is_day;document.body.dataset.night=night?'1':'';
+    $('wicon').textContent=override?W[override].i:icon(c.weather_code,night);
+    $('wname').textContent=override?W[override].n:(CODEJ[c.weather_code]||W[real].n);
+    $('temp').innerHTML=Math.round(c.temperature_2m)+'°<small id="hilo">最高 '+Math.round(j.daily.temperature_2m_max[0])+'° ／ 最低 '+Math.round(j.daily.temperature_2m_min[0])+'°</small>';
+    $('feel').textContent=Math.round(c.apparent_temperature)+'°';
+    $('hum').textContent=c.relative_humidity_2m+'%';
+    $('wind').textContent=windDir(c.wind_direction_10m)+' '+Math.round(c.wind_speed_10m)+'m';
+    $('pop').textContent=(j.daily.precipitation_probability_max[0]==null?'--':j.daily.precipitation_probability_max[0]+'%');
+    // 12時間
+    var now=new Date(),h='',start=0;
+    for(var i=0;i<j.hourly.time.length;i++){if(new Date(j.hourly.time[i])>=new Date(now.getTime()-3600000)){start=i;break;}}
+    for(i=start;i<start+12&&i<j.hourly.time.length;i++){
+      var t=new Date(j.hourly.time[i]);
+      h+='<div>'+(i===start?'いま':t.getHours()+'時')+'<span class="ic">'+icon(j.hourly.weather_code[i],!j.hourly.is_day[i])+'</span><b>'+Math.round(j.hourly.temperature_2m[i])+'°</b><div class="pp">💧'+(j.hourly.precipitation_probability[i]==null?'-':j.hourly.precipitation_probability[i])+'%</div></div>';
+    }
+    $('hours').innerHTML=h;
+    var WD=['日','月','火','水','木','金','土'],dd='';
+    j.daily.time.forEach(function(s,k){var t=new Date(s+'T00:00');
+      dd+='<div>'+(k===0?'今日':WD[t.getDay()])+'<span class="ic">'+icon(j.daily.weather_code[k],false)+'</span><span class="hi">'+Math.round(j.daily.temperature_2m_max[k])+'°</span> <span class="lo">'+Math.round(j.daily.temperature_2m_min[k])+'°</span></div>';});
+    $('days').innerHTML=dd;
+    $('upd').textContent=pad(now.getHours())+':'+pad(now.getMinutes())+' 更新';
+  }).catch(function(){$('upd').textContent='天気を読めませんでした（ネットを確かめてね）';});
+}
+
+/* ---------- 全国の天気 ---------- */
+function loadRegions(){
+  var cs=REG.map(function(r){return cityByName(r[1]);});
+  var u='https://api.open-meteo.com/v1/forecast?latitude='+cs.map(function(c){return c[1];}).join(',')+'&longitude='+cs.map(function(c){return c[2];}).join(',')+
+    '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1';
+  fetch(u).then(function(r){return r.json();}).then(function(arr){
+    if(!Array.isArray(arr))arr=[arr];
+    var rg=$('regions');rg.innerHTML='';
+    REG.forEach(function(r,i){var a=arr[i];if(!a)return;var b=document.createElement('button');
+      b.innerHTML='<span class="ic">'+icon(a.current.weather_code,!a.current.is_day)+'</span><span>'+r[0]+'</span><span class="tp">'+Math.round(a.current.temperature_2m)+'° <i>('+Math.round(a.daily.temperature_2m_max[0])+'/'+Math.round(a.daily.temperature_2m_min[0])+')</i></span><span style="font-size:.8rem">'+r[1]+'</span>';
+      b.onclick=function(){S.city=r[1];S.geo=null;$('city').value=r[1];save();refreshAll();scrollTo({top:0,behavior:'smooth'});};
+      rg.appendChild(b);});
+  }).catch(function(){$('regions').innerHTML='<div class="note">全国の天気を読めませんでした。</div>';});
+}
+
+/* ---------- 警報・注意報（気象庁） ---------- */
+var WN={'02':'暴風雪警報','03':'大雨警報','04':'洪水警報','05':'暴風警報','06':'大雪警報','07':'波浪警報','08':'高潮警報',
+ '10':'大雨注意報','12':'大雪注意報','13':'風雪注意報','14':'雷注意報','15':'強風注意報','16':'波浪注意報','17':'融雪注意報','18':'洪水注意報','19':'高潮注意報','20':'濃霧注意報','21':'乾燥注意報','22':'なだれ注意報','23':'低温注意報','24':'霜注意報','25':'着氷注意報','26':'着雪注意報',
+ '32':'暴風雪特別警報','33':'大雨特別警報','35':'暴風特別警報','36':'大雪特別警報','37':'波浪特別警報','38':'高潮特別警報'};
+var warnState={warn:[],adv:[],head:'',quake:null};
+function loadWarn(){
+  var L=loc();
+  fetch('https://www.jma.go.jp/bosai/warning/data/warning/'+L.office+'.json').then(function(r){return r.json();}).then(function(j){
+    var warn={},adv={};
+    var areas=(j.areaTypes&&j.areaTypes[0]&&j.areaTypes[0].areas)||[];
+    areas.forEach(function(a){(a.warnings||[]).forEach(function(w){
+      if(!w.code||w.status==='解除'||w.status==='発表警報・注意報はなし')return;
+      var name=WN[w.code]||('情報（'+w.code+'）');
+      if(/警報/.test(name))warn[name]=1;else adv[name]=1;});});
+    warnState.warn=Object.keys(warn);warnState.adv=Object.keys(adv);warnState.head=j.headlineText||'';
+    warnState.time=j.reportDatetime;showReal();
+  }).catch(function(){});
+}
+/* ---------- 地震（P2P地震情報） ---------- */
+var SCALE={10:'1',20:'2',30:'3',40:'4',45:'5弱',50:'5強',55:'6弱',60:'6強',70:'7'};
+function jst(s){var m=String(s).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+):?(\d+)?/);if(!m)return null;return new Date(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));}
+function loadQuake(){
+  fetch('https://api.p2pquake.net/v2/history?codes=551&codes=556&limit=6').then(function(r){return r.json();}).then(function(list){
+    var q=null,eew=null;
+    list.forEach(function(x){if(x.code===551&&!q)q=x;if(x.code===556&&!eew)eew=x;});
+    if(q&&q.earthquake){var e=q.earthquake,hy=e.hypocenter||{};
+      $('quake').innerHTML='<b>'+esc(hy.name||'震源 調査中')+'</b><span class="sc">最大震度 '+(SCALE[e.maxScale]||'-')+'</span><br>'+esc(e.time)+'　マグニチュード '+(hy.magnitude>0?hy.magnitude:'-')+'　深さ '+(hy.depth>0?hy.depth+'km':'-')+
+        '<br>津波：'+(e.domesticTsunami==='None'?'この地震による津波の心配はありません':e.domesticTsunami==='Unknown'?'調査中':'<b style="color:#ff5a5a">津波の情報が出ています。気象庁の発表を確かめてください</b>');
+      var t=jst(e.time);warnState.quake=(t&&Date.now()-t<3600000&&e.maxScale>=45)?{name:hy.name,scale:SCALE[e.maxScale],time:e.time}:null;
+    }
+    warnState.eew=null;
+    if(eew&&!eew.cancelled){var t2=jst(eew.time||(eew.issue&&eew.issue.time));if(t2&&Date.now()-t2<600000)warnState.eew={areas:(eew.areas||[]).slice(0,6).map(function(a){return a.name;})};}
+    showReal();
+  }).catch(function(){$('quake').textContent='地震情報を読めませんでした。';});
+}
+function showReal(){
+  var e=$('real'),h='';
+  if(warnState.eew){h+='<h2>⚠ 緊急地震速報</h2><p>強いゆれに警戒してください！</p><p>'+warnState.eew.areas.map(esc).join('・')+'</p><p>まず頭を守り、つくえの下に入ってください。</p>';}
+  if(warnState.quake){h+='<h2>⚠ 地震</h2><p>'+esc(warnState.quake.name)+'で最大震度'+warnState.quake.scale+'の地震がありました（'+esc(warnState.quake.time)+'）。</p><p>ゆれた地域の人は、落ちてくるものや余震に注意してください。</p>';}
+  if(warnState.warn.length){h+='<h2>⚠ 警報が出ています</h2><p>'+esc(loc().name)+'をふくむ地方</p><div class="warns">'+warnState.warn.map(function(w){return '<span>'+esc(w)+'</span>';}).join('')+'</div><p>'+esc(warnState.head)+'</p>';}
+  if(h){h+='<div class="tag">気象庁などの発表をもとに表示しています。くわしくは気象庁のサイト・テレビ・ラジオで。</div>';e.innerHTML=h;e.style.display='block';}
+  else{e.style.display='none';e.innerHTML='';}
+  var adv=$('adv');
+  if(warnState.adv.length){adv.style.display='block';adv.textContent='⚠ 注意報（この地方のどこかで発表中）：'+warnState.adv.join('・');}else adv.style.display='none';
+}
+
+/* ---------- 上から見る（ひまわり・地理院タイル） ---------- */
+var layer='cloud',zoom={cloud:5,photo:14},himTime=null;
+function tileXY(lat,lon,z){var n=Math.pow(2,z),r=lat*Math.PI/180;return [(lon+180)/360*n,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n];}
+function drawMap(){
+  var L=loc(),m=$('map'),z=zoom[layer],xy=tileXY(L.lat,L.lon,z),W0=m.clientWidth||360,H0=m.clientHeight||300;
+  var url;
+  if(layer==='cloud'){
+    if(!himTime){m.innerHTML='<div class="cap">ひまわりの画像を読みこみ中…</div>';return;}
+    var hr=(new Date().getUTCHours()+9)%24,band=(hr>=7&&hr<17)?'REP/ETC':'B13/TBB';
+    url=function(x,y){return 'https://www.jma.go.jp/bosai/himawari/data/satimg/'+himTime.basetime+'/jp/'+himTime.validtime+'/'+band+'/'+z+'/'+x+'/'+y+'.jpg';};
+    var v=himTime.validtime,dt=new Date(Date.UTC(+v.slice(0,4),+v.slice(4,6)-1,+v.slice(6,8),+v.slice(8,10),+v.slice(10,12)));
+    $('mapnote').textContent='気象衛星ひまわりの画像（'+pad(dt.getHours())+':'+pad(dt.getMinutes())+' 撮影・'+(band==='REP/ETC'?'見た目に近い色':'夜は赤外線で、白いほど高い雲')+'）。雲が動いていくようすがわかります。';
+  }else{
+    url=function(x,y){return 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+z+'/'+x+'/'+y+'.jpg';};
+    $('mapnote').textContent='国土地理院の写真（航空写真・衛星写真をつないだもの）。赤い点がえらんだ場所です。';
+  }
+  var h='',fx=xy[0],fy=xy[1],tx0=Math.floor(fx-W0/512)-1,tx1=Math.floor(fx+W0/512)+1,ty0=Math.floor(fy-H0/512)-1,ty1=Math.floor(fy+H0/512)+1,n=Math.pow(2,z);
+  for(var ty=ty0;ty<=ty1;ty++)for(var tx=tx0;tx<=tx1;tx++){if(ty<0||ty>=n)continue;var x=((tx%n)+n)%n;
+    h+='<img alt="" src="'+url(x,ty)+'" style="left:'+Math.round((tx-fx)*256+W0/2)+'px;top:'+Math.round((ty-fy)*256+H0/2)+'px" onerror="this.style.visibility=\'hidden\'">';}
+  h+='<div class="pin"></div><div class="lab">'+esc(L.name)+'</div><div class="cap">'+(layer==='cloud'?'気象庁 ひまわり':'地理院タイル（国土地理院）')+'</div>';
+  m.innerHTML=h;
+}
+function loadHim(){
+  fetch('https://www.jma.go.jp/bosai/himawari/data/satimg/targetTimes_jp.json').then(function(r){return r.json();}).then(function(a){himTime=a[a.length-1];if(layer==='cloud')drawMap();}).catch(function(){$('mapnote').textContent='ひまわりの画像を読めませんでした。';});
+}
+$('lyCloud').onclick=function(){layer='cloud';this.setAttribute('aria-pressed','true');$('lyPhoto').setAttribute('aria-pressed','false');drawMap();};
+$('lyPhoto').onclick=function(){layer='photo';this.setAttribute('aria-pressed','true');$('lyCloud').setAttribute('aria-pressed','false');drawMap();};
+$('zIn').onclick=function(){zoom[layer]=Math.min(layer==='cloud'?6:17,zoom[layer]+1);drawMap();};
+$('zOut').onclick=function(){zoom[layer]=Math.max(layer==='cloud'?3:5,zoom[layer]-1);drawMap();};
+addEventListener('resize',function(){drawMap();});
+
+/* ---------- 天気の見た目 ---------- */
+var wb=$('wbtns');
+KEYS.forEach(function(k){var b=document.createElement('button');b.textContent=W[k].i+' '+W[k].n;b.dataset.k=k;b.onclick=function(){override=k;applyW();};wb.appendChild(b);});
+var back=document.createElement('button');back.textContent='↩ 本物にもどす';back.onclick=function(){override=null;applyW();if(lastWx){var c=lastWx.current;$('wicon').textContent=icon(c.weather_code,!c.is_day);$('wname').textContent=CODEJ[c.weather_code]||W[real].n;}};wb.appendChild(back);
+function applyW(){
+  S.w=override||real;
+  document.body.dataset.w=S.w;
+  if(override){$('wicon').textContent=W[S.w].i;$('wname').textContent=W[S.w].n;}
+  $('wmsg').textContent=W[S.w].m+(override?'（見た目のためし中）':'');
+  Array.prototype.forEach.call(wb.children,function(b){if(b.dataset.k)b.setAttribute('aria-pressed',b.dataset.k===override?'true':'false');});
+}
+
+/* ---------- 天気エフェクト ---------- */
+var fx=$('fx'),f=fx.getContext('2d'),FW=0,FH=0;
+var streaks=[],gl=[],flakes=[],wet=0,flash=0,bolt=null,nextBolt=0,snowH=0;
+function resize(){FW=fx.width=innerWidth;FH=fx.height=innerHeight;
+  streaks=[];for(var i=0;i<220;i++)streaks.push({x:Math.random()*FW,y:Math.random()*FH,l:12+Math.random()*18,v:14+Math.random()*10});
+  gl=[];for(var j=0;j<70;j++)gl.push(newDrop(true));
+  flakes=[];for(var k=0;k<170;k++)flakes.push({x:Math.random()*FW,y:Math.random()*FH,r:1.5+Math.random()*3.5,v:.6+Math.random()*1.4,s:Math.random()*6});}
+function newDrop(rand){return {x:Math.random()*FW,y:rand?Math.random()*FH:-10,r:2+Math.random()*6,vy:0}}
+addEventListener('resize',resize);resize();
+function makeBolt(){var x=FW*(.15+Math.random()*.7),y=0,pts=[[x,y]];while(y<FH*.65){x+=(Math.random()-.5)*60;y+=20+Math.random()*30;pts.push([x,y]);}bolt=pts;}
+function strike(){flash=1;makeBolt();setTimeout(function(){flash=1;},160);}
+function loop(t){
+  f.clearRect(0,0,FW,FH);
+  var rainy=(S.w==='rain'||S.w==='thunder');
+  wet+=((rainy?1:0)-wet)*0.02;
+  if(wet>0.01){
+    f.fillStyle='rgba(120,150,190,'+(0.10*wet)+')';f.fillRect(0,0,FW,FH);
+    var cnt=S.w==='thunder'?220:130;
+    f.strokeStyle='rgba(200,225,255,'+(0.45*wet)+')';f.lineWidth=1.3;f.beginPath();
+    for(var i=0;i<cnt;i++){var s=streaks[i];s.y+=s.v;s.x-=s.v*.12;if(s.y>FH){s.y=-20;s.x=Math.random()*FW+40;}f.moveTo(s.x,s.y);f.lineTo(s.x+s.l*.12,s.y-s.l);}
+    f.stroke();
+    gl.forEach(function(d){
+      if(d.vy===0&&Math.random()<0.0015)d.vy=.6+Math.random()*2;
+      if(d.vy>0){d.y+=d.vy;d.vy*=.992;f.strokeStyle='rgba(210,230,255,'+(0.25*wet)+')';f.lineWidth=d.r*.6;f.beginPath();f.moveTo(d.x,d.y);f.lineTo(d.x,d.y-d.r*5);f.stroke();if(d.vy<.08)d.vy=0;}
+      if(d.y>FH+10){d.x=Math.random()*FW;d.y=-10;d.vy=0;d.r=2+Math.random()*6;}
+      var g=f.createRadialGradient(d.x-d.r*.3,d.y-d.r*.3,d.r*.1,d.x,d.y,d.r);
+      g.addColorStop(0,'rgba(255,255,255,'+(0.55*wet)+')');g.addColorStop(.6,'rgba(170,200,240,'+(0.2*wet)+')');g.addColorStop(1,'rgba(40,70,110,'+(0.35*wet)+')');
+      f.fillStyle=g;f.beginPath();f.arc(d.x,d.y,d.r,0,6.283);f.fill();});
+  }
+  if(S.w==='thunder'){
+    if(t>nextBolt){strike();nextBolt=t+3000+Math.random()*5000;}
+    if(flash>0.02){
+      f.fillStyle='rgba(255,255,255,'+(flash*0.6)+')';f.fillRect(0,0,FW,FH);
+      if(bolt&&flash>.25){f.strokeStyle='rgba(255,255,230,'+flash+')';f.lineWidth=3;f.shadowColor='#fff';f.shadowBlur=20;f.beginPath();bolt.forEach(function(p,i){i?f.lineTo(p[0],p[1]):f.moveTo(p[0],p[1]);});f.stroke();f.shadowBlur=0;}
+      flash*=.9;}
+  }
+  if(S.w==='snow'){
+    f.fillStyle='rgba(255,255,255,.9)';
+    flakes.forEach(function(p){p.y+=p.v;p.s+=.03;p.x+=Math.sin(p.s)*.6;if(p.y>FH){p.y=-5;p.x=Math.random()*FW;}f.beginPath();f.arc(p.x,p.y,p.r,0,6.283);f.fill();});
+    snowH=Math.min(FH*.1,snowH+.05);
+  }else snowH=Math.max(0,snowH-.3);
+  if(snowH>1){
+    var gg=f.createLinearGradient(0,FH-snowH*1.4,0,FH);gg.addColorStop(0,'rgba(255,255,255,.97)');gg.addColorStop(1,'rgba(205,220,240,.98)');
+    f.fillStyle=gg;f.beginPath();f.moveTo(0,FH);
+    for(var x=0;x<=FW+10;x+=10){var y=FH-snowH*(1+.25*Math.sin(x*.018)+.15*Math.sin(x*.05+1));f.lineTo(x,y);}
+    f.lineTo(FW+10,FH);f.closePath();f.fill();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- 時計 ---------- */
+var WD=['日','月','火','水','木','金','土'];
+/* ---------- 音 ---------- */
+var ac=null,nodes=[];
+function playTone(sec){
+  try{
+    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ac=ac||new AC();if(ac.resume)ac.resume();
+    stopTone();
+    var t=ac.currentTime,g=ac.createGain();g.gain.value=.5;
+    var lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.4;lg.gain.value=.45;lfo.connect(lg);lg.connect(g.gain);
+    var master=ac.createGain();master.gain.setValueAtTime(0,t);master.gain.linearRampToValueAtTime(1,t+.3);master.gain.setValueAtTime(1,t+sec-.3);master.gain.linearRampToValueAtTime(0,t+sec);
+    var o=ac.createOscillator();o.type='triangle';
+    for(var i=0;i<sec*2;i++)o.frequency.setValueAtTime(i%2?660:880,t+i*.5);
+    o.connect(g);g.connect(master);master.connect(ac.destination);
+    o.start(t);lfo.start(t);o.stop(t+sec);lfo.stop(t+sec);
+    nodes=[o,lfo];
+  }catch(e){}
+}
+function stopTone(){nodes.forEach(function(n){try{n.stop();}catch(e){}});nodes=[];}
+
+/* ---------- アラーム ---------- */
+var ring={on:false,next:0};
+function astat(){$('astat').textContent=S.a.on?'🔔 毎日 '+S.a.time+' にセット中':'アラームはセットされていません';}
+function startRing(){ring.on=true;ring.next=Date.now()+300000;$('rt').textContent=S.a.time;$('ringov').classList.add('on');playTone(20);}
+function stopRing(){ring.on=false;stopTone();$('ringov').classList.remove('on');}
+function tick(){
+  var n=new Date();
+  $('clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());
+  $('date').textContent=n.getFullYear()+'年'+(n.getMonth()+1)+'月'+n.getDate()+'日（'+WD[n.getDay()]+'）';
+  var key=n.toDateString(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  if(S.a.on&&!ring.on&&S.a.time===hm&&S.a.last!==key){S.a.last=key;save();startRing();}
+  if(ring.on&&Date.now()>=ring.next){ring.next+=300000;playTone(20);}
+}
+$('aset').onclick=function(){var v=$('atime').value;if(!v){$('astat').textContent='時刻を入れてください';return;}S.a.time=v;S.a.on=true;S.a.last='';save();astat();playTone(.6);};
+$('aoff').onclick=function(){S.a.on=false;save();astat();stopRing();};
+$('atest').onclick=function(){playTone(3);};
+$('rstop').onclick=stopRing;
+$('atime').value=S.a.time;
+
+/* ---------- 緊急情報（れんしゅう） ---------- */
+var EM={
+  wind:'<h2>⚠ 強風警報</h2><p>関東地方に強風警報が出ています。</p><p>予想される最大瞬間風速：35メートル。</p><p>外に出ず、まどやドアをしっかり閉めてください。ベランダの物は室内へ。</p><p>看板や木の枝が飛ぶおそれがあります。</p><div class="tag">※これは表示のれんしゅうです。本物の情報ではありません。</div>',
+  quake:'<h2>⚠ 地震警報</h2><p>強い揺れが来ます！ 震度6弱ぐらいの予想です。</p><p>まず頭を守り、つくえの下に入ってください。</p><p>火を使っていたら、あわてず火を消し、ゆれが止まってから行動します。</p><p>海の近くの人は、津波に注意して高い所へ。</p><div class="tag">※これは表示のれんしゅうです。本物の情報ではありません。</div>'
+};
+function em(k){var e=$('emg');if(!k){e.style.display='none';e.innerHTML='';return;}e.innerHTML=EM[k];e.style.display='block';scrollTo(0,0);}
+$('e1').onclick=function(){em('wind')};$('e2').onclick=function(){em('quake')};$('e0').onclick=function(){em(null)};
+
+/* ---------- 開始 ---------- */
+function refreshAll(){
+  if(!S.geo)$('city').value=S.city;
+  warnState.warn=[];warnState.adv=[];
+  loadWeather();loadWarn();drawMap();
+}
+$('city').value=S.city;
+applyW();astat();tick();setInterval(tick,250);requestAnimationFrame(loop);
+refreshAll();loadRegions();loadQuake();loadHim();
+setInterval(loadWeather,10*60000);setInterval(loadRegions,30*60000);setInterval(loadWarn,5*60000);setInterval(loadQuake,60000);setInterval(loadHim,10*60000);
+})();
+</script>
+<a href="../../" style="position:fixed;left:10px;bottom:10px;z-index:2147483647;background:rgba(31,38,51,.78);color:#fff;font:bold 14px/1 sans-serif;padding:9px 12px;border-radius:999px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.3)">← 作品一覧へ</a></body>
+</html>
